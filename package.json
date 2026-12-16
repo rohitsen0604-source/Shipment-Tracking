@@ -1,0 +1,16 @@
+{
+  "name": "courier-tracking-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Courier Shipment Tracking & Management System (Customer, Admin, Backend)",
+  "scripts": {
+    "setup": "node scripts/workspace.mjs setup",
+    "dev": "node scripts/workspace.mjs dev",
+    "build": "node scripts/workspace.mjs build",
+    "typecheck": "node scripts/workspace.mjs typecheck",
+    "lint": "node scripts/workspace.mjs lint",
+    "test": "npm --prefix backend test",
+    "seed:demo": "npm --prefix backend run seed:demo",
+    "seed:demo:cleanup": "npm --prefix backend run seed:demo:cleanup"
+  }
+}

@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ShipmentStatus {
+  BOOKED
+  PICKED_UP
+  IN_TRANSIT
+  ARRIVED_AT_HUB
+  OUT_FOR_DELIVERY
+  DELIVERED
+  DELIVERY_FAILED
+  RETURNED
+  ON_HOLD
+  CANCELLED
+}
+
+enum TrackingEventType {
+  STATUS_UPDATE
+  CORRECTION
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  isActive     Boolean  @default(true)
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdShipments Shipment[]        @relation("AdminCreatedShipments")
+  trackingUpdates  TrackingHistory[] @relation("AdminTrackingUpdates")
+
+  @@map("admins")
+}
+
+model Shipment {
+  id                   String         @id @default(cuid())
+  trackingNumber       String         @unique
+  senderName           String
+  senderPhone          String?
+  senderEmail          String?
+  senderAddress        String?
+  senderCity           String?
+  senderState          String?
+  senderPincode        String?
+  receiverName         String
+  receiverPhone        String?
+  receiverEmail        String?
+  receiverAddress      String?
+  receiverCity         String?
+  receiverState        String?
+  receiverPincode      String?
+  origin               String
+  destination          String
+  shipmentType         String         @default("Express Courier")
+  parcelDescription    String?        @map("packageDescription")
+  packageCount         Int            @default(1)
+  weight               Float?         @map("weightKg")
+  dimensions           String?
+  declaredValue        Float?
+  currentStatus        ShipmentStatus @default(BOOKED)
+  currentLocation      String?
+  bookingDate          DateTime       @default(now())
+  expectedDeliveryDate DateTime?
+  deliveredAt          DateTime?
+  version              Int            @default(1)
+  specialInstructions  String?
+  internalNotes        String?
+  isArchived           Boolean        @default(false)
+  archivedAt           DateTime?
+  createdById          String?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  createdBy       Admin?            @relation("AdminCreatedShipments", fields: [createdById], references: [id], onDelete: SetNull)
+  trackingHistory TrackingHistory[]
+
+  @@index([trackingNumber])
+  @@index([currentStatus])
+  @@index([bookingDate])
+  @@index([deliveredAt])
+  @@index([origin])
+  @@index([destination])
+  @@index([shipmentType])
+  @@index([isArchived, bookingDate])
+  @@index([senderName])
+  @@index([receiverName])
+  @@map("shipments")
+}
+
+model TrackingHistory {
+  id               String            @id @default(cuid())
+  shipmentId       String
+  previousStatus   ShipmentStatus?
+  status           ShipmentStatus
+  location         String
+  eventDate        String
+  eventTime        String
+  description      String
+  internalRemarks  String?
+  eventType        TrackingEventType @default(STATUS_UPDATE)
+  correctionReason String?
+  idempotencyKey   String?           @unique
+  eventTimestamp   DateTime          @default(now())
+  updatedByAdminId String?           @map("updatedById")
+  createdAt        DateTime          @default(now())
+
+  shipment       Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  updatedByAdmin Admin?   @relation("AdminTrackingUpdates", fields: [updatedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([shipmentId])
+  @@index([eventTimestamp])
+  @@index([status])
+  @@index([shipmentId, createdAt])
+  @@index([shipmentId, eventTimestamp, createdAt, id])
+  @@map("tracking_history")
+}
+
+model CompanySettings {
+  id                    String   @id @default("default")
+  companyName           String   @default("Meridian")
+  tagline               String?
+  logoFilename          String?
+  logoMimeType          String?
+  address               String?
+  city                  String?
+  state                 String?
+  pincode               String?
+  phone                 String?
+  supportEmail          String?
+  websiteUrl            String?
+  businessHours         String?
+  description           String?
+  gstNumber             String?
+  registrationNumber    String?
+  socialLinks           Json?
+  trackingPrefix        String   @default("TRK")
+  customerTrackingUrl   String?
+  defaultSupportMessage String?
+  receiptFooter         String?
+  receiptTerms          String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@map("company_settings")
+}

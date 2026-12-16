@@ -1,0 +1,6 @@
+-- AlterEnum
+ALTER TYPE "ShipmentStatus" ADD VALUE IF NOT EXISTS 'ON_HOLD';
+ALTER TYPE "ShipmentStatus" ADD VALUE IF NOT EXISTS 'CANCELLED';
+
+-- CreateEnum
+CREATE TYPE "TrackingEventType" AS ENUM ('STATUS_UPDATE', 'CORRECTION');
