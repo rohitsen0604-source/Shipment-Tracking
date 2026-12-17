@@ -48,8 +48,7 @@ export default function SelectShipmentToUpdatePage() {
               Select a Shipment to Update
             </h2>
             <p className="text-xs text-zinc-500">
-              Choose an existing shipment from PostgreSQL to record a new status
-              milestone.
+              Choose an existing shipment to record a new status milestone.
             </p>
           </div>
 

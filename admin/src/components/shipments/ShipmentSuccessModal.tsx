@@ -119,7 +119,7 @@ export function ShipmentSuccessModal({
               Shipment Created Successfully
             </h2>
             <p className="mt-1 text-sm text-zinc-500">
-              Saved to PostgreSQL with initial <span className="font-semibold text-charcoal">BOOKED</span> tracking history.
+              Consignment saved with initial <span className="font-semibold text-charcoal">BOOKED</span> tracking history.
             </p>
           </div>
 

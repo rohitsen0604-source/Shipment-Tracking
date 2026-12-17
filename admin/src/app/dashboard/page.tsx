@@ -175,7 +175,7 @@ export default function AdminDashboardPage() {
                 Dispatch Operations Overview
               </h2>
               <p className="text-xs text-zinc-500">
-                Real-time PostgreSQL metrics, status distribution, and tracking
+                Real-time dispatch metrics, status distribution, and tracking
                 events.
               </p>
             </div>

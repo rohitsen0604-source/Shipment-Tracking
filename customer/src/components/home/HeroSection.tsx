@@ -3,7 +3,6 @@
 import type { FormEvent, RefObject } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Package } from "lucide-react";
-import { brandConfig } from "@/config/brand";
 
 export interface HeroSectionProps {
   trackingInput: string;
@@ -89,7 +88,7 @@ export function HeroSection({
                 type="text"
                 value={trackingInput}
                 onChange={(e) => onTrackingInputChange(e.target.value)}
-                placeholder={`Enter tracking number (${brandConfig.trackingPrefix}-...)`}
+                placeholder="Enter tracking number"
                 autoComplete="off"
                 spellCheck={false}
                 className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-[#151619] placeholder:font-sans placeholder:text-zinc-400 focus:outline-none"

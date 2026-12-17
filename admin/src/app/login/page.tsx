@@ -97,7 +97,7 @@ export default function AdminLoginPage() {
 
           <p className="max-w-md text-sm leading-relaxed text-zinc-400">
             Sign in to oversee live parcel pipelines, inspect real-time
-            PostgreSQL shipment statistics, and coordinate customer deliveries.
+            shipment statistics, and coordinate customer deliveries.
           </p>
 
           <div className="rounded-2xl border border-white/10 bg-charcoal-soft p-5">
@@ -107,10 +107,10 @@ export default function AdminLoginPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-white">
-                  Shared PostgreSQL Operations Ledger
+                  Centralized Dispatch Operations Ledger
                 </p>
                 <p className="text-xs text-zinc-400">
-                  HTTP-only JWT session · bcrypt credential verification
+                  Protected session · Encrypted credential verification
                 </p>
               </div>
             </div>

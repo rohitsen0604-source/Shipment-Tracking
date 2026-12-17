@@ -50,7 +50,7 @@ export function StatusDistributionChart({
               Shipment Distribution by Status
             </h2>
             <p className="text-xs text-zinc-500">
-              Live PostgreSQL aggregation across all consignments
+              Live status breakdown across all consignments
             </p>
           </div>
         </div>
@@ -66,8 +66,8 @@ export function StatusDistributionChart({
             No shipment metrics yet
           </p>
           <p className="mt-1 text-xs text-zinc-500">
-            Status distribution will populate automatically once shipments exist
-            in PostgreSQL.
+            Status distribution will populate automatically once shipments are
+            created.
           </p>
         </div>
       ) : (

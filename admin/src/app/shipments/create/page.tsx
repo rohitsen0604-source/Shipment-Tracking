@@ -339,7 +339,7 @@ export default function CreateShipmentPage() {
                 Book New Courier Consignment
               </h2>
               <p className="text-xs text-zinc-500">
-                Tracking ID is automatically generated on the backend and saved
+                A unique tracking ID is generated automatically upon booking
                 with initial <span className="font-mono font-semibold">BOOKED</span> status.
               </p>
             </div>

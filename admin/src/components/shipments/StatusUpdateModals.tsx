@@ -84,7 +84,7 @@ export function StatusUpdateConfirmationModal({
                   Confirm Status Update
                 </h2>
                 <p className="mt-0.5 text-xs text-zinc-500">
-                  Review this milestone before saving permanently to PostgreSQL.
+                  Review this milestone before confirming the shipment update.
                 </p>
               </div>
             </div>

@@ -187,7 +187,7 @@ export default function ShipmentDetailsPage({
       setShipment(updated);
       syncEditForm(updated);
       setIsEditing(false);
-      setFeedback("Shipment details updated in PostgreSQL.");
+      setFeedback("Shipment details updated successfully.");
       window.setTimeout(() => setFeedback(null), 4000);
     } catch (err) {
       setEditError(
@@ -347,7 +347,7 @@ export default function ShipmentDetailsPage({
 
         {isLoading ? (
           <Card className="p-10 text-center text-xs text-zinc-500">
-            Loading consignment details from PostgreSQL...
+            Loading consignment details...
           </Card>
         ) : error ? (
           <Card className="border-red-200 p-6">
@@ -807,8 +807,8 @@ export default function ShipmentDetailsPage({
               </h3>
               <p className="text-xs leading-relaxed text-zinc-600">
                 Archiving removes this shipment from active dispatch lists and
-                public customer tracking while preserving the audit record in
-                PostgreSQL.
+                public customer tracking while preserving its complete audit
+                history.
               </p>
               <div className="flex justify-end gap-2.5 pt-2">
                 <Button

@@ -204,7 +204,7 @@ export default function AdminReportsPage() {
         setError(
           err instanceof Error
             ? err.message
-            : "Unable to load analytics from PostgreSQL."
+            : "Unable to load analytics data right now."
         );
       } finally {
         setIsLoading(false);

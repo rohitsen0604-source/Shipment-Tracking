@@ -14,10 +14,11 @@ import {
 } from "lucide-react";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
 import { ShipmentLoadingScreen } from "@/components/loading/ShipmentLoadingScreen";
+import { useCustomerCompany } from "@/components/providers/CompanyProvider";
 import { TrackingResultSection } from "@/components/tracking/TrackingResultSection";
 import { Card } from "@/components/ui/Card";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
-import { brandConfig } from "@/config/brand";
+import { useMinimumLoading } from "@/hooks/useMinimumLoading";
 import { ApiClientError } from "@/lib/api/client";
 import { trackShipment } from "@/lib/api/shipments";
 import type { PublicShipment } from "@/types/shipment";
@@ -28,7 +29,8 @@ const TRACKING_INSTRUCTIONS = [
   {
     step: "01",
     title: "Locate Your Tracking Number",
-    detail: `Find your unique code (for example, ${brandConfig.trackingPrefix}-2612-8K4M9P2X) on your dispatch receipt or booking confirmation.`,
+    detail:
+      "Find your unique consignment code on your dispatch receipt or booking confirmation.",
   },
   {
     step: "02",
@@ -64,6 +66,7 @@ const FAQS = [
 
 export default function TrackPage() {
   const router = useRouter();
+  const company = useCustomerCompany();
   const [trackingNumber, setTrackingNumber] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -76,6 +79,7 @@ export default function TrackPage() {
     queriedId?: string;
   } | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const showLoadingScreen = useMinimumLoading(isSearching, 2150);
 
   const handleSearch = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -132,7 +136,7 @@ export default function TrackPage() {
   return (
     <>
       <ShipmentLoadingScreen
-        isOpen={isSearching}
+        isOpen={showLoadingScreen}
         heading="Your Shipment Is On Its Way"
         supportingText="Looking up live shipment status and transit milestones..."
       />
@@ -159,8 +163,9 @@ export default function TrackPage() {
               Track Your Shipment
             </h1>
             <p className="mx-auto max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-              Enter your {brandConfig.name} tracking number to check current
-              delivery progress, expected arrival, and full milestone history.
+              Enter your {company.companyName || "consignment"} tracking number
+              to check current delivery progress, expected arrival, and full
+              milestone history.
             </p>
           </FadeIn>
 
@@ -181,7 +186,7 @@ export default function TrackPage() {
                         setTrackingNumber(e.target.value);
                         if (inputError) setInputError(null);
                       }}
-                      placeholder={`Enter tracking number (e.g. ${brandConfig.trackingPrefix}-2612-8K4M9P2X)`}
+                      placeholder="Enter tracking number"
                       autoComplete="off"
                       spellCheck={false}
                       className="w-full bg-transparent font-mono text-sm text-charcoal placeholder:font-sans placeholder:text-zinc-400 focus:outline-none"

@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
 import { ShipmentLoadingScreen } from "@/components/loading/ShipmentLoadingScreen";
 import { TrackingResultSection } from "@/components/tracking/TrackingResultSection";
+import { useMinimumLoading } from "@/hooks/useMinimumLoading";
 import { ApiClientError } from "@/lib/api/client";
 import { trackShipment } from "@/lib/api/shipments";
 import { TERMINAL_STATUSES, type PublicShipment } from "@/types/shipment";
@@ -44,6 +45,7 @@ export default function TrackingDetailsPage({
   const inFlightRef = useRef(false);
   const shipmentRef = useRef<PublicShipment | null>(null);
   shipmentRef.current = shipment;
+  const showInitialLoadingScreen = useMinimumLoading(isInitialLoading, 2150);
 
   const fetchLatest = useCallback(
     async (mode: "initial" | "background" | "manual") => {
@@ -131,7 +133,7 @@ export default function TrackingDetailsPage({
   return (
     <>
       <ShipmentLoadingScreen
-        isOpen={isInitialLoading}
+        isOpen={showInitialLoadingScreen}
         heading="Your Shipment Is On Its Way"
         supportingText={`Fetching live milestones for ${decodedId}...`}
       />

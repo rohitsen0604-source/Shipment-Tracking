@@ -243,7 +243,7 @@ export function WhyChooseUsSection({
             <div className="flex h-full flex-col justify-between rounded-3xl bg-[#151619] p-8 text-white sm:p-10">
               <div className="space-y-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-                  Why Choose {company.companyName}
+                  Why Choose {company.companyName || "Us"}
                 </p>
                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                   Built on precision, speed, and honest updates.
@@ -331,85 +331,105 @@ export function ContactSection() {
             </div>
 
             <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white p-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                    <Phone className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-zinc-400">
-                      Dispatch Desk
-                    </p>
-                    <p className="truncate text-sm font-semibold text-charcoal">
-                      {company.supportPhone}
-                    </p>
-                  </div>
+              {!company.isLoaded ? (
+                <div className="space-y-3">
+                  <div className="h-16 animate-pulse rounded-2xl border border-black/[0.06] bg-white" />
+                  <div className="h-16 animate-pulse rounded-2xl border border-black/[0.06] bg-white" />
+                  <div className="h-16 animate-pulse rounded-2xl border border-black/[0.06] bg-white" />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void handleCopy("phone", company.supportPhone)}
-                  aria-label="Copy dispatch phone number"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:border-charcoal hover:text-charcoal"
-                >
-                  {copiedField === "phone" ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy
-                    </>
-                  )}
-                </button>
-              </div>
+              ) : (
+                <>
+                  {company.supportPhone ? (
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white p-4">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                          <Phone className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium text-zinc-400">
+                            Dispatch Desk
+                          </p>
+                          <p className="truncate text-sm font-semibold text-charcoal">
+                            {company.supportPhone}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleCopy("phone", company.supportPhone)
+                        }
+                        aria-label="Copy dispatch phone number"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:border-charcoal hover:text-charcoal"
+                      >
+                        {copiedField === "phone" ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  ) : null}
 
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white p-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                    <Mail className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-zinc-400">
-                      Email Support
-                    </p>
-                    <p className="truncate text-sm font-semibold text-charcoal">
-                      {company.supportEmail}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleCopy("email", company.supportEmail)}
-                  aria-label="Copy support email address"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:border-charcoal hover:text-charcoal"
-                >
-                  {copiedField === "email" ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy
-                    </>
-                  )}
-                </button>
-              </div>
+                  {company.supportEmail ? (
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white p-4">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                          <Mail className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium text-zinc-400">
+                            Email Support
+                          </p>
+                          <p className="truncate text-sm font-semibold text-charcoal">
+                            {company.supportEmail}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleCopy("email", company.supportEmail)
+                        }
+                        aria-label="Copy support email address"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:border-charcoal hover:text-charcoal"
+                      >
+                        {copiedField === "email" ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  ) : null}
 
-              <div className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white p-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-charcoal">
-                  <MapPin className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-zinc-400">Hub</p>
-                  <p className="text-sm font-semibold text-charcoal">
-                    {company.headquarters}
-                  </p>
-                </div>
-              </div>
+                  {company.headquarters ? (
+                    <div className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white p-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-charcoal">
+                        <MapPin className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-zinc-400">Hub</p>
+                        <p className="break-words text-sm font-semibold text-charcoal">
+                          {company.headquarters}
+                        </p>
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              )}
             </div>
           </FadeIn>
 
@@ -422,7 +442,8 @@ export function ContactSection() {
                 </div>
 
                 <h3 className="text-2xl font-bold tracking-tight text-charcoal">
-                  Connect directly with {company.companyName}
+                  Connect directly with{" "}
+                  {company.companyName || "our support team"}
                 </h3>
 
                 <p className="text-sm leading-relaxed text-zinc-600">
@@ -430,23 +451,37 @@ export function ContactSection() {
                 </p>
 
                 <div className="grid gap-3 pt-2 sm:grid-cols-2">
-                  <a
-                    href={`tel:${company.supportPhone.replace(/[^+\d]/g, "")}`}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#151619] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#27292F]"
-                  >
-                    <Phone className="h-4 w-4 text-accent" />
-                    Call Dispatch Desk
-                  </a>
+                  {company.supportPhone ? (
+                    <a
+                      href={`tel:${company.supportPhone.replace(/[^+\d]/g, "")}`}
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#151619] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#27292F]"
+                    >
+                      <Phone className="h-4 w-4 text-accent" />
+                      Call Dispatch Desk
+                    </a>
+                  ) : null}
 
-                  <a
-                    href={`mailto:${company.supportEmail}?subject=${encodeURIComponent(
-                      `${company.companyName} Shipment Support Inquiry`
-                    )}`}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
-                  >
-                    <Mail className="h-4 w-4" />
-                    Email Support Team
-                  </a>
+                  {company.supportEmail ? (
+                    <a
+                      href={`mailto:${company.supportEmail}?subject=${encodeURIComponent(
+                        `${company.companyName || "Courier"} Shipment Support Inquiry`
+                      )}`}
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+                    >
+                      <Mail className="h-4 w-4" />
+                      Email Support Team
+                    </a>
+                  ) : null}
+
+                  {!company.supportPhone && !company.supportEmail && company.isLoaded ? (
+                    <Link
+                      href="/track"
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover sm:col-span-2"
+                    >
+                      <Search className="h-4 w-4" />
+                      Track a Consignment Online
+                    </Link>
+                  ) : null}
                 </div>
               </div>
 

@@ -348,7 +348,7 @@ export function AwbReceiptView({
           <div className="mt-4 grid grid-cols-1 items-center gap-4 rounded-xl border border-zinc-300 bg-zinc-50 p-4 sm:grid-cols-12 print:rounded-none">
             <div className="sm:col-span-7">
               <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                Consignment Barcode (CODE128)
+                Consignment Barcode
               </p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

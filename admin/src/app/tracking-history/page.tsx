@@ -178,7 +178,7 @@ export default function GlobalTrackingHistoryPage() {
                 </h2>
                 <p className="text-xs text-zinc-500">
                   {totalCount} append-only milestone{" "}
-                  {totalCount === 1 ? "event" : "events"} recorded in PostgreSQL
+                  {totalCount === 1 ? "event" : "events"} recorded
                 </p>
               </div>
 
@@ -313,7 +313,7 @@ export default function GlobalTrackingHistoryPage() {
 
           {isLoading ? (
             <div className="px-6 py-12 text-center text-xs text-zinc-500">
-              Loading tracking history from PostgreSQL...
+              Loading tracking history...
             </div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-14 text-center">

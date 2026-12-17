@@ -16,7 +16,7 @@ export default function ContactPage() {
             Contact Us
           </p>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#151619] sm:text-5xl">
-            Get in touch with {company.companyName}.
+            Get in touch with {company.companyName || "our support team"}.
           </h1>
           <p className="text-sm leading-relaxed text-zinc-600 sm:text-base">
             Our operations and customer care desk is ready to help with

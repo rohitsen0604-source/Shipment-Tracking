@@ -148,7 +148,7 @@ export default function AdminSettingsPage() {
       setLoadError(
         err instanceof Error
           ? err.message
-          : "Unable to load settings from PostgreSQL."
+          : "Unable to load settings right now."
       );
     } finally {
       setIsLoading(false);
@@ -964,7 +964,7 @@ export default function AdminSettingsPage() {
                         Change Password
                       </h2>
                       <p className="text-xs text-zinc-500">
-                        Rotating your password revokes all active JWT sessions.
+                        Rotating your password signs out all active sessions.
                       </p>
                     </div>
                   </div>

@@ -88,8 +88,7 @@ export function RecentShipmentsTable({
         <div>
           <h2 className="text-sm font-semibold text-charcoal">{title}</h2>
           <p className="text-xs text-zinc-500">
-            {totalCount} {totalCount === 1 ? "consignment" : "consignments"} in
-            PostgreSQL
+            {totalCount} {totalCount === 1 ? "consignment" : "consignments"} total
           </p>
         </div>
 
@@ -180,8 +179,7 @@ export function RecentShipmentsTable({
             No shipments match your current filters
           </h3>
           <p className="mt-1 max-w-sm text-xs text-zinc-500">
-            Adjust your search or filters, or create a new shipment in
-            PostgreSQL.
+            Adjust your search or filters, or create a new shipment.
           </p>
           <Link
             href="/shipments/create"

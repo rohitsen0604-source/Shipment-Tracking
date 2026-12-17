@@ -235,10 +235,25 @@ export function CustomerLayout({
                 appearance="wordmark-dot"
                 href="/"
               />
-              <p className="max-w-sm text-sm leading-relaxed text-zinc-500">
-                {company.description}
-              </p>
-              <p className="text-xs text-zinc-400">{company.headquarters}</p>
+              {!company.isLoaded ? (
+                <div className="space-y-2 pt-1">
+                  <div className="h-3.5 w-64 animate-pulse rounded bg-zinc-200" />
+                  <div className="h-3 w-44 animate-pulse rounded bg-zinc-200/70" />
+                </div>
+              ) : (
+                <>
+                  {company.description ? (
+                    <p className="max-w-sm text-sm leading-relaxed text-zinc-500">
+                      {company.description}
+                    </p>
+                  ) : null}
+                  {company.headquarters ? (
+                    <p className="text-xs text-zinc-400">
+                      {company.headquarters}
+                    </p>
+                  ) : null}
+                </>
+              )}
             </div>
 
             <div className="space-y-3 md:col-span-3">
@@ -264,11 +279,33 @@ export function CustomerLayout({
                 Contact Information
               </h3>
               <div className="space-y-1.5 text-sm text-zinc-600">
-                <p className="break-all">{company.supportEmail}</p>
-                <p>{company.supportPhone}</p>
-                {company.businessHours ? (
-                  <p className="text-xs text-zinc-500">{company.businessHours}</p>
-                ) : null}
+                {!company.isLoaded ? (
+                  <div className="space-y-2">
+                    <div className="h-3.5 w-48 animate-pulse rounded bg-zinc-200" />
+                    <div className="h-3.5 w-36 animate-pulse rounded bg-zinc-200/70" />
+                  </div>
+                ) : (
+                  <>
+                    {company.supportEmail ? (
+                      <p className="break-all">{company.supportEmail}</p>
+                    ) : null}
+                    {company.supportPhone ? (
+                      <p>{company.supportPhone}</p>
+                    ) : null}
+                    {company.businessHours ? (
+                      <p className="text-xs text-zinc-500">
+                        {company.businessHours}
+                      </p>
+                    ) : null}
+                    {!company.supportEmail &&
+                    !company.supportPhone &&
+                    !company.businessHours ? (
+                      <p className="text-xs text-zinc-400">
+                        Support channels can be configured in Company Settings.
+                      </p>
+                    ) : null}
+                  </>
+                )}
               </div>
               {activeSocials.length > 0 ? (
                 <div className="flex flex-wrap gap-2 pt-2">
@@ -293,10 +330,10 @@ export function CustomerLayout({
 
           <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-zinc-100 pt-6 text-xs text-zinc-400 sm:flex-row sm:items-center">
             <span>
-              © {new Date().getUTCFullYear()} {company.companyName}. All rights
-              reserved.
+              © {new Date().getUTCFullYear()}{" "}
+              {company.companyName || "Courier Services"}. All rights reserved.
             </span>
-            <span>{company.tagline}</span>
+            {company.tagline ? <span>{company.tagline}</span> : null}
           </div>
         </div>
       </footer>

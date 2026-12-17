@@ -36,15 +36,14 @@ export default function AboutPage() {
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <FadeIn className="max-w-3xl space-y-5">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-            About {company.companyName}
+            About {company.companyName || "Us"}
           </p>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#151619] sm:text-5xl">
             Delivering clarity, speed, and accountability on every route.
           </h1>
           <p className="text-base leading-relaxed text-zinc-600">
-            {company.description} We combine hands-on dispatch supervision
-            with straightforward digital tracking so senders and recipients
-            always know where their parcel stands.
+            {company.description ||
+              "We combine hands-on dispatch supervision with straightforward parcel tracking so senders and recipients always know where their shipment stands."}
           </p>
         </FadeIn>
 

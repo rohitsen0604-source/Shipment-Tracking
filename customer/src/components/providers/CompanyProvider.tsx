@@ -9,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { brandConfig } from "@/config/brand";
 import {
   fetchPublicCompanyBranding,
   resolveCustomerAssetUrl,
@@ -31,14 +30,14 @@ export interface ResolvedCustomerBranding {
   isLoaded: boolean;
 }
 
-const DEFAULT_RESOLVED: ResolvedCustomerBranding = {
-  companyName: brandConfig.name,
-  tagline: brandConfig.tagline,
-  description: brandConfig.description,
+const INITIAL_LOADING_BRANDING: ResolvedCustomerBranding = {
+  companyName: "",
+  tagline: "",
+  description: "",
   logoSrc: null,
-  supportEmail: brandConfig.supportEmail,
-  supportPhone: brandConfig.supportPhone,
-  headquarters: brandConfig.headquarters,
+  supportEmail: "",
+  supportPhone: "",
+  headquarters: "",
   businessHours: null,
   websiteUrl: null,
   defaultSupportMessage: null,
@@ -46,7 +45,9 @@ const DEFAULT_RESOLVED: ResolvedCustomerBranding = {
   isLoaded: false,
 };
 
-const CompanyContext = createContext<ResolvedCustomerBranding>(DEFAULT_RESOLVED);
+const CompanyContext = createContext<ResolvedCustomerBranding>(
+  INITIAL_LOADING_BRANDING
+);
 
 export function CompanyProvider({ children }: { children: ReactNode }) {
   const [remote, setRemote] = useState<PublicCompanyBranding | null>(null);
@@ -57,7 +58,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       const data = await fetchPublicCompanyBranding();
       setRemote(data);
     } catch {
-      // Keep brandConfig defaults if backend is offline
+      // Leave unconfigured if backend is temporarily unreachable
     } finally {
       setIsLoaded(true);
     }
@@ -69,7 +70,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ResolvedCustomerBranding>(() => {
     if (!remote) {
-      return { ...DEFAULT_RESOLVED, isLoaded };
+      return { ...INITIAL_LOADING_BRANDING, isLoaded };
     }
 
     const locationParts = [
@@ -82,16 +83,13 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       .filter(Boolean);
 
     return {
-      companyName: remote.companyName || brandConfig.name,
-      tagline: remote.tagline || brandConfig.tagline,
-      description: remote.description || brandConfig.description,
+      companyName: remote.companyName.trim(),
+      tagline: (remote.tagline ?? "").trim(),
+      description: (remote.description ?? "").trim(),
       logoSrc: resolveCustomerAssetUrl(remote.logoUrl),
-      supportEmail: remote.supportEmail || brandConfig.supportEmail,
-      supportPhone: remote.phone || brandConfig.supportPhone,
-      headquarters:
-        locationParts.length > 0
-          ? locationParts.join(", ")
-          : brandConfig.headquarters,
+      supportEmail: (remote.supportEmail ?? "").trim(),
+      supportPhone: (remote.phone ?? "").trim(),
+      headquarters: locationParts.join(", "),
       businessHours: remote.businessHours,
       websiteUrl: remote.websiteUrl,
       defaultSupportMessage: remote.defaultSupportMessage,

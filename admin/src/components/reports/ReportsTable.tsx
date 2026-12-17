@@ -88,7 +88,7 @@ export function ReportsTable({
             Detailed Shipment Report
           </h3>
           <p className="text-xs text-zinc-500">
-            Showing {items.length} of {total} matching shipments from PostgreSQL
+            Showing {items.length} of {total} matching shipments
           </p>
         </div>
 

@@ -170,17 +170,14 @@ export function ShipmentLoadingScreen({
 
                     {/* Animated Courier Vehicle & Parcel Group */}
                     <motion.g
-                      initial={{ x: prefersReducedMotion ? 70 : 0 }}
-                      animate={
-                        prefersReducedMotion ? { x: 70 } : { x: [0, 140, 0] }
-                      }
+                      initial={{ x: prefersReducedMotion ? 148 : 0 }}
+                      animate={{ x: 148 }}
                       transition={
                         prefersReducedMotion
-                          ? undefined
+                          ? { duration: 0.2 }
                           : {
-                              repeat: Infinity,
-                              duration: 3.4,
-                              ease: "easeInOut",
+                              duration: 2.0,
+                              ease: [0.22, 1, 0.36, 1],
                             }
                       }
                     >
@@ -259,22 +256,19 @@ export function ShipmentLoadingScreen({
                   <p className="text-sm text-zinc-500">{supportingText}</p>
                 </div>
 
-                {/* Smooth Animated Progress Bar */}
+                {/* Smooth Progress Bar Completing 0 -> 100% with Truck Arrival */}
                 <div className="mt-6 w-full space-y-2">
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200/80">
                     <motion.div
-                      className="h-full w-2/5 rounded-full bg-accent"
-                      initial={{ x: prefersReducedMotion ? "60%" : "-100%" }}
-                      animate={
-                        prefersReducedMotion ? { x: "60%" } : { x: "260%" }
-                      }
+                      className="h-full w-full origin-left rounded-full bg-accent"
+                      initial={{ scaleX: prefersReducedMotion ? 1 : 0 }}
+                      animate={{ scaleX: 1 }}
                       transition={
                         prefersReducedMotion
-                          ? undefined
+                          ? { duration: 0.2 }
                           : {
-                              repeat: Infinity,
-                              duration: 1.4,
-                              ease: [0.4, 0, 0.2, 1],
+                              duration: 2.05,
+                              ease: [0.22, 1, 0.36, 1],
                             }
                       }
                     />

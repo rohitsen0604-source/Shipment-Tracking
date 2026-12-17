@@ -46,11 +46,26 @@ export function BrandLogo({
   href = "/",
   className,
 }: BrandLogoProps) {
-  const { companyName, tagline, logoSrc } = useCustomerCompany();
+  const { companyName, tagline, logoSrc, isLoaded } = useCustomerCompany();
   const [failedLogoSrc, setFailedLogoSrc] = useState<string | null>(null);
   const styles = SIZE_MAP[size];
   const isDarkSurface = variant === "dark";
   const showUploadedLogo = Boolean(logoSrc) && failedLogoSrc !== logoSrc;
+
+  if (!isLoaded && !companyName) {
+    return (
+      <span
+        aria-label="Loading brand"
+        className={cn(
+          "inline-block h-6 w-24 animate-pulse rounded-lg",
+          isDarkSurface ? "bg-white/15" : "bg-zinc-200/80",
+          className
+        )}
+      />
+    );
+  }
+
+  const displayName = companyName || "Courier";
 
   const content =
     appearance === "wordmark-dot" && !showUploadedLogo ? (
@@ -62,7 +77,7 @@ export function BrandLogo({
             isDarkSurface ? "text-white" : "text-[#151619]"
           )}
         >
-          {companyName}
+          {displayName}
         </span>
         <span
           className={cn(
@@ -87,7 +102,7 @@ export function BrandLogo({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logoSrc}
-              alt={companyName}
+              alt={displayName}
               className="h-full w-full object-contain"
               onError={() => setFailedLogoSrc(logoSrc)}
             />
@@ -135,7 +150,7 @@ export function BrandLogo({
               isDarkSurface ? "text-white" : "text-charcoal"
             )}
           >
-            {companyName}
+            {displayName}
           </span>
           {showTagline && tagline ? (
             <span

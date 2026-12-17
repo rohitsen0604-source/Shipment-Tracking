@@ -11,7 +11,9 @@ import {
 } from "@/components/home/HomeSections";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
 import { ShipmentLoadingScreen } from "@/components/loading/ShipmentLoadingScreen";
+import { useCustomerCompany } from "@/components/providers/CompanyProvider";
 import { TrackingResultSection } from "@/components/tracking/TrackingResultSection";
+import { useMinimumLoading } from "@/hooks/useMinimumLoading";
 import { ApiClientError } from "@/lib/api/client";
 import { trackShipment } from "@/lib/api/shipments";
 import type { PublicShipment } from "@/types/shipment";
@@ -20,11 +22,15 @@ const TRACKING_INPUT_REGEX = /^[A-Za-z0-9-]{4,40}$/;
 const TRACKING_TIMEOUT_MS = 12000;
 
 export function HomeClient() {
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const company = useCustomerCompany();
+  const [brandingTimedOut, setBrandingTimedOut] = useState(false);
 
   const [trackingInput, setTrackingInput] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
+
+  const isBusy = (!company.isLoaded && !brandingTimedOut) || isSearching;
+  const showLoadingScreen = useMinimumLoading(isBusy, 2150);
 
   const [shipmentResult, setShipmentResult] = useState<PublicShipment | null>(
     null
@@ -40,8 +46,8 @@ export function HomeClient() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setIsInitialLoading(false);
-    }, 320);
+      setBrandingTimedOut(true);
+    }, 4500);
 
     return () => {
       window.clearTimeout(timer);
@@ -141,7 +147,7 @@ export function HomeClient() {
   return (
     <>
       <ShipmentLoadingScreen
-        isOpen={isInitialLoading || isSearching}
+        isOpen={showLoadingScreen}
         heading="Your Shipment Is On Its Way"
         supportingText={
           isSearching

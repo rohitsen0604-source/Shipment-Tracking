@@ -126,7 +126,7 @@ export default function ShipmentReceiptPage({
 
         {isLoading ? (
           <Card className="p-10 text-center text-xs text-zinc-500">
-            Generating CODE128 barcode, QR tracking code, and AWB consignment receipt...
+            Generating barcode, QR tracking code, and AWB consignment receipt...
           </Card>
         ) : data ? (
           <AwbReceiptView

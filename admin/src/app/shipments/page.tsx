@@ -132,8 +132,8 @@ export default function AllShipmentsPage() {
                 Shipment Directory
               </h2>
               <p className="text-xs text-zinc-500">
-                Search, filter, sort, view, edit, and quick-update shipments in
-                PostgreSQL.
+                Search, filter, sort, view, edit, and quick-update all
+                consignments.
               </p>
             </div>
             <Link

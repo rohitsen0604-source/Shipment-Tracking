@@ -28,7 +28,7 @@ export function RecentActivityCard({
                 Recent Tracking Activity
               </h2>
               <p className="text-xs text-zinc-500">
-                Latest PostgreSQL status updates
+                Latest recorded status updates
               </p>
             </div>
           </div>
