@@ -18,9 +18,9 @@ export interface CustomerLayoutProps {
 const CUSTOMER_NAV = [
   { label: "Home", href: "/" },
   { label: "Track", href: "/track" },
-  { label: "Services", href: "/#services" },
+  { label: "Services", href: "/services" },
   { label: "About Us", href: "/about" },
-  { label: "Support", href: "/contact" },
+  { label: "Support", href: "/support" },
 ];
 
 export function CustomerLayout({
