@@ -66,6 +66,11 @@ export const updateWebsiteContentSchema = z.object({
   trackInputPlaceholder: requiredTrimmed(2, 80, "Track input placeholder").optional(),
   trackInstructions: z.array(trackInstructionSchema).min(1).max(6).optional(),
 
+  trackNowPageEyebrow: requiredTrimmed(2, 80, "Track Now eyebrow").optional(),
+  trackNowPageTitle: requiredTrimmed(2, 140, "Track Now title").optional(),
+  trackNowPageDescription: requiredTrimmed(10, 400, "Track Now description").optional(),
+  trackNowInputPlaceholder: requiredTrimmed(2, 80, "Track Now input placeholder").optional(),
+
   servicesPageEyebrow: requiredTrimmed(2, 80, "Services page eyebrow").optional(),
   servicesPageTitle: requiredTrimmed(4, 160, "Services page title").optional(),
   servicesPageDescription: requiredTrimmed(10, 450, "Services page description").optional(),
@@ -75,6 +80,7 @@ export const updateWebsiteContentSchema = z.object({
   aboutEyebrow: requiredTrimmed(2, 80, "About eyebrow").optional(),
   aboutTitle: requiredTrimmed(4, 160, "About heading").optional(),
   aboutMissionBody: requiredTrimmed(10, 800, "About mission body").optional(),
+  aboutVisionBody: requiredTrimmed(10, 800, "About vision body").optional(),
   aboutPillars: z.array(featureItemSchema).min(1).max(6).optional(),
   aboutCtaTitle: requiredTrimmed(4, 140, "About CTA title").optional(),
   aboutCtaButtonText: requiredTrimmed(2, 60, "About CTA button text").optional(),

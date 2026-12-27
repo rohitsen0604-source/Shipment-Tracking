@@ -11,6 +11,7 @@ import {
   History,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   Package,
   PackagePlus,
   Settings,
@@ -32,6 +33,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: "Tracking History", href: "/tracking-history", icon: History },
   { label: "Reports", href: "/reports", icon: BarChart3 },
   { label: "Website CMS", href: "/website-cms", icon: Globe },
+  { label: "Enquiries", href: "/enquiries", icon: MessageSquare },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 

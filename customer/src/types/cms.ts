@@ -58,6 +58,11 @@ export interface WebsiteContentDto {
   trackInputPlaceholder: string;
   trackInstructions: CmsTrackInstructionItem[];
 
+  trackNowPageEyebrow: string;
+  trackNowPageTitle: string;
+  trackNowPageDescription: string;
+  trackNowInputPlaceholder: string;
+
   servicesPageEyebrow: string;
   servicesPageTitle: string;
   servicesPageDescription: string;
@@ -67,6 +72,7 @@ export interface WebsiteContentDto {
   aboutEyebrow: string;
   aboutTitle: string;
   aboutMissionBody: string;
+  aboutVisionBody: string;
   aboutPillars: CmsFeatureItem[];
   aboutCtaTitle: string;
   aboutCtaButtonText: string;

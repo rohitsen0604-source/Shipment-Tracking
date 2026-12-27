@@ -1,5 +1,6 @@
 "use client";
 
+import { EnquiryFormCard } from "@/components/contact/EnquiryFormCard";
 import { ContactSection } from "@/components/home/HomeSections";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
 import { useWebsiteCms } from "@/components/providers/CmsProvider";
@@ -25,6 +26,10 @@ export default function ContactPage() {
       </section>
 
       <ContactSection />
+
+      <section className="mx-auto max-w-4xl px-4 pb-20 sm:px-6 lg:px-8">
+        <EnquiryFormCard source="contact" />
+      </section>
     </CustomerLayout>
   );
 }

@@ -139,7 +139,7 @@ export function CustomerLayout({
               </button>
             ) : (
               <Link
-                href="/track"
+                href="/track-now"
                 className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#151619] px-5 text-xs font-medium text-white transition-colors hover:bg-[#27292F]"
               >
                 Track Now
@@ -205,7 +205,7 @@ export function CustomerLayout({
                     Contact
                   </Link>
                   <Link
-                    href="/track"
+                    href="/track-now"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       onTrackCtaClick?.();
@@ -271,6 +271,22 @@ export function CustomerLayout({
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    href="/contact"
+                    className="transition-colors hover:text-charcoal"
+                  >
+                    Contact
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/track-now"
+                    className="transition-colors hover:text-charcoal"
+                  >
+                    Track Now
+                  </Link>
+                </li>
               </ul>
             </div>
 

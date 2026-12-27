@@ -130,6 +130,7 @@ describe.skipIf(!HAS_DB)("Backend API integration suite", () => {
       { method: "patch" as const, path: "/api/cms/content" },
       { method: "post" as const, path: "/api/cms/services" },
       { method: "post" as const, path: "/api/cms/faqs" },
+      { method: "get" as const, path: "/api/enquiries" },
       { method: "get" as const, path: "/api/auth/me" },
     ];
 
@@ -395,6 +396,43 @@ describe.skipIf(!HAS_DB)("Backend API integration suite", () => {
       .delete(`/api/cms/faqs/${faqId}`)
       .set("Cookie", adminCookie);
     expect(delFaq.status).toBe(200);
+
+    // Public enquiry submission -> Admin list, update, delete
+    const createEnq = await request(app)
+      .post("/api/public/enquiries")
+      .send({
+        name: "Automated Enquiry Test",
+        email: "enquiry.test@example.com",
+        phone: "9876543210",
+        subject: "Delivery schedule check",
+        message: "Checking expected delivery timeline for automated verification.",
+        source: "contact",
+      });
+    expect(createEnq.status).toBe(201);
+    const enqId = createEnq.body.data.enquiry.id as string;
+    expect(createEnq.body.data.enquiry.referenceCode).toMatch(/^ENQ-/);
+
+    const listEnq = await request(app)
+      .get("/api/enquiries?status=NEW")
+      .set("Cookie", adminCookie);
+    expect(listEnq.status).toBe(200);
+    expect(
+      (listEnq.body.data.items as Array<{ id: string }>).some(
+        (item) => item.id === enqId
+      )
+    ).toBe(true);
+
+    const patchEnq = await request(app)
+      .patch(`/api/enquiries/${enqId}`)
+      .set("Cookie", adminCookie)
+      .send({ status: "RESOLVED", adminNote: "Verified and closed." });
+    expect(patchEnq.status).toBe(200);
+    expect(patchEnq.body.data.enquiry.status).toBe("RESOLVED");
+
+    const delEnq = await request(app)
+      .delete(`/api/enquiries/${enqId}`)
+      .set("Cookie", adminCookie);
+    expect(delEnq.status).toBe(200);
   }, 60000);
 
   it("enforces report validation, CSV sanitization, and logo upload security", async () => {

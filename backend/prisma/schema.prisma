@@ -25,6 +25,12 @@ enum TrackingEventType {
   CORRECTION
 }
 
+enum EnquiryStatus {
+  NEW
+  IN_REVIEW
+  RESOLVED
+}
+
 model Admin {
   id           String   @id @default(cuid())
   name         String
@@ -184,6 +190,11 @@ model WebsiteContent {
   trackInputPlaceholder String   @default("Enter tracking number")
   trackInstructions     Json
 
+  trackNowPageEyebrow      String @default("Detailed Consignment Tracker")
+  trackNowPageTitle        String @default("Track Now")
+  trackNowPageDescription  String @default("Enter your consignment number below for an immediate, full-detail breakdown of current status, route progress, and chronological checkpoint logs.")
+  trackNowInputPlaceholder String @default("Enter tracking number (e.g. SM202612160001)")
+
   servicesPageEyebrow   String   @default("Courier & Logistics Services")
   servicesPageTitle     String   @default("Shipping solutions tailored for every consignment.")
   servicesPageDescription String @default("Structured domestic courier, express priority, business logistics, and standard parcel transportation with complete milestone transparency.")
@@ -193,6 +204,7 @@ model WebsiteContent {
   aboutEyebrow          String   @default("About Us")
   aboutTitle            String   @default("Delivering clarity, speed, and accountability on every route.")
   aboutMissionBody      String   @default("We combine hands-on dispatch supervision with straightforward parcel tracking so senders and recipients always know where their shipment stands.")
+  aboutVisionBody       String   @default("To set the benchmark for transparent, dependable parcel logistics where every sender and recipient has instant visibility from dispatch to doorstep.")
   aboutPillars          Json
   aboutCtaTitle         String   @default("Check your shipment progress in seconds.")
   aboutCtaButtonText    String   @default("Track a Parcel")
@@ -245,4 +257,24 @@ model WebsiteFaq {
 
   @@index([category, isActive, sortOrder])
   @@map("website_faqs")
+}
+
+model CustomerEnquiry {
+  id             String        @id @default(cuid())
+  referenceCode  String        @unique
+  name           String
+  email          String
+  phone          String?
+  trackingNumber String?
+  subject        String
+  message        String
+  source         String        @default("contact")
+  status         EnquiryStatus @default(NEW)
+  adminNote      String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("customer_enquiries")
 }

@@ -711,6 +711,22 @@ export default function AdminWebsiteCmsPage() {
                           className="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-xs text-charcoal outline-none focus:border-accent"
                         />
                       </div>
+                      <div className="sm:col-span-2">
+                        <label className="mb-1.5 block text-xs font-semibold text-charcoal">
+                          Company Vision Statement
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          value={content.aboutVisionBody}
+                          onChange={(e) =>
+                            setContent((p) =>
+                              p ? { ...p, aboutVisionBody: e.target.value } : p
+                            )
+                          }
+                          className="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-xs text-charcoal outline-none focus:border-accent"
+                        />
+                      </div>
                       <Input
                         label="CTA Banner Heading"
                         required
@@ -886,6 +902,72 @@ export default function AdminWebsiteCmsPage() {
                             />
                           </div>
                         ))}
+                      </div>
+                    </Card>
+
+                    {/* Track Now Page Copy */}
+                    <Card className="p-6">
+                      <h2 className="border-b border-border-subtle pb-3 text-sm font-bold text-charcoal">
+                        Track Now Page (/track-now) Content
+                      </h2>
+                      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <Input
+                          label="Track Now Eyebrow"
+                          required
+                          value={content.trackNowPageEyebrow}
+                          onChange={(e) =>
+                            setContent((p) =>
+                              p
+                                ? { ...p, trackNowPageEyebrow: e.target.value }
+                                : p
+                            )
+                          }
+                        />
+                        <Input
+                          label="Track Now Title"
+                          required
+                          value={content.trackNowPageTitle}
+                          onChange={(e) =>
+                            setContent((p) =>
+                              p
+                                ? { ...p, trackNowPageTitle: e.target.value }
+                                : p
+                            )
+                          }
+                        />
+                        <Input
+                          label="Input Placeholder"
+                          required
+                          value={content.trackNowInputPlaceholder}
+                          onChange={(e) =>
+                            setContent((p) =>
+                              p
+                                ? {
+                                    ...p,
+                                    trackNowInputPlaceholder: e.target.value,
+                                  }
+                                : p
+                            )
+                          }
+                        />
+                        <div className="sm:col-span-3">
+                          <textarea
+                            rows={2}
+                            required
+                            value={content.trackNowPageDescription}
+                            onChange={(e) =>
+                              setContent((p) =>
+                                p
+                                  ? {
+                                      ...p,
+                                      trackNowPageDescription: e.target.value,
+                                    }
+                                  : p
+                              )
+                            }
+                            className="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-xs text-charcoal outline-none focus:border-accent"
+                          />
+                        </div>
                       </div>
                     </Card>
 

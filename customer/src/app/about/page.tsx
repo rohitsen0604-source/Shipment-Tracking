@@ -31,6 +31,16 @@ export default function AboutPage() {
               company.description ||
               "We combine hands-on dispatch supervision with straightforward parcel tracking so senders and recipients always know where their shipment stands."}
           </p>
+          {content.aboutVisionBody ? (
+            <div className="rounded-2xl border border-black/[0.06] bg-white p-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                Our Vision
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
+                {content.aboutVisionBody}
+              </p>
+            </div>
+          ) : null}
         </FadeIn>
 
         {company.isLoaded &&

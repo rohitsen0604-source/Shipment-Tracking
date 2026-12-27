@@ -9,6 +9,7 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react";
+import { EnquiryFormCard } from "@/components/contact/EnquiryFormCard";
 import { ContactSection } from "@/components/home/HomeSections";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
 import { useWebsiteCms } from "@/components/providers/CmsProvider";
@@ -149,6 +150,15 @@ export default function SupportPage() {
 
       {/* Live Configured Company Contact Options */}
       <ContactSection />
+
+      {/* Support Enquiry Submission */}
+      <section className="mx-auto max-w-4xl px-4 pb-20 sm:px-6 lg:px-8">
+        <EnquiryFormCard
+          source="support"
+          heading="Submit a Support Enquiry"
+          subheading="Need help with an active shipment or delivery milestone? Send a message directly to our support team."
+        />
+      </section>
     </CustomerLayout>
   );
 }

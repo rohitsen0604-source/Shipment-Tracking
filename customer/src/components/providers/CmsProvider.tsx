@@ -164,6 +164,11 @@ const FALLBACK_CONTENT: WebsiteContentDto = {
         "Review current status, expected delivery date, and chronological hub-by-hub updates immediately—no login needed.",
     },
   ],
+  trackNowPageEyebrow: "Detailed Consignment Tracker",
+  trackNowPageTitle: "Track Now",
+  trackNowPageDescription:
+    "Enter your consignment number below for an immediate, full-detail breakdown of current status, route progress, and chronological checkpoint logs.",
+  trackNowInputPlaceholder: "Enter tracking number (e.g. SM202612160001)",
   servicesPageEyebrow: "Courier & Logistics Modules",
   servicesPageTitle: "Shipping solutions built for every parcel",
   servicesPageDescription:
@@ -175,6 +180,8 @@ const FALLBACK_CONTENT: WebsiteContentDto = {
   aboutTitle: "Built around clarity, discipline, and parcel accountability.",
   aboutMissionBody:
     "We operate a modern courier and parcel management network designed to keep customers informed from booking to confirmed delivery without unnecessary complexity.",
+  aboutVisionBody:
+    "To set the benchmark for transparent, dependable parcel logistics where every sender and recipient has instant visibility from dispatch to doorstep.",
   aboutPillars: [
     {
       icon: "truck",
