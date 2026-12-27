@@ -122,6 +122,8 @@ export const ensureCompanySettingsRecord =
           id: COMPANY_SETTINGS_ID,
           companyName: "Skypost Express",
           tagline: "Domestic & International Courier Service",
+          logoFilename: "skypost-express-logo.png",
+          logoMimeType: "image/png",
           address:
             "Shop No. 14, Omkar Bhawan, Street No. 2, Koldungri, Near Jambo Darshan, Andheri East",
           city: "Mumbai",
@@ -433,6 +435,23 @@ export const readCompanyLogoFile = async (): Promise<{
       mimeType: settings.logoMimeType,
     };
   } catch {
+    if (safeName === "skypost-express-logo.png") {
+      const bundledCandidates = [
+        path.resolve(__dirname, "../../assets/skypost-express-logo.png"),
+        path.resolve(process.cwd(), "src/assets/skypost-express-logo.png"),
+      ];
+      for (const candidate of bundledCandidates) {
+        try {
+          const buffer = await fs.readFile(candidate);
+          return {
+            buffer,
+            mimeType: "image/png",
+          };
+        } catch {
+          // try next candidate
+        }
+      }
+    }
     return null;
   }
 };

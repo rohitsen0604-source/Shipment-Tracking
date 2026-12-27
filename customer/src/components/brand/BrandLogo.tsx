@@ -50,7 +50,11 @@ export function BrandLogo({
   const [failedLogoSrc, setFailedLogoSrc] = useState<string | null>(null);
   const styles = SIZE_MAP[size];
   const isDarkSurface = variant === "dark";
-  const showUploadedLogo = Boolean(logoSrc) && failedLogoSrc !== logoSrc;
+  const resolvedLogoSrc =
+    logoSrc && failedLogoSrc !== logoSrc
+      ? logoSrc
+      : "/images/skypost-express-logo.png";
+  const showUploadedLogo = failedLogoSrc !== "/images/skypost-express-logo.png";
 
   if (!isLoaded && !companyName) {
     return (
@@ -91,7 +95,7 @@ export function BrandLogo({
       </span>
     ) : (
       <span className={cn("inline-flex items-center gap-3 select-none", className)}>
-        {showUploadedLogo && logoSrc ? (
+        {showUploadedLogo ? (
           <span
             className={cn(
               "inline-flex shrink-0 items-center justify-center overflow-hidden border bg-white p-0.5",
@@ -101,10 +105,10 @@ export function BrandLogo({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={logoSrc}
+              src={resolvedLogoSrc}
               alt={displayName}
               className="h-full w-full object-contain"
-              onError={() => setFailedLogoSrc(logoSrc)}
+              onError={() => setFailedLogoSrc(resolvedLogoSrc)}
             />
           </span>
         ) : (
