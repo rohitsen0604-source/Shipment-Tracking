@@ -647,11 +647,17 @@ export function ContactSection() {
                   </p>
                 ) : null}
 
-                <div className="grid gap-3 pt-2 sm:grid-cols-2">
+                <div
+                  className={
+                    company.supportPhone && company.supportEmail
+                      ? "grid gap-3 pt-2 sm:grid-cols-2"
+                      : "flex justify-center pt-2"
+                  }
+                >
                   {company.supportPhone ? (
                     <a
                       href={`tel:${company.supportPhone.replace(/[^+\d]/g, "")}`}
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#151619] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#27292F]"
+                      className="inline-flex h-12 min-w-[240px] items-center justify-center gap-2 rounded-2xl bg-[#151619] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#27292F]"
                     >
                       <Phone className="h-4 w-4 text-accent" />
                       Call Dispatch Desk
@@ -663,7 +669,7 @@ export function ContactSection() {
                       href={`mailto:${company.supportEmail}?subject=${encodeURIComponent(
                         `${company.companyName || "Courier"} Shipment Support Inquiry`
                       )}`}
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+                      className="inline-flex h-12 min-w-[240px] items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
                     >
                       <Mail className="h-4 w-4" />
                       Email Support Team
@@ -673,7 +679,7 @@ export function ContactSection() {
                   {!company.supportPhone && !company.supportEmail && company.isLoaded ? (
                     <Link
                       href="/track"
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover sm:col-span-2"
+                      className="inline-flex h-12 min-w-[240px] items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
                     >
                       <Search className="h-4 w-4" />
                       Track a Consignment Online
