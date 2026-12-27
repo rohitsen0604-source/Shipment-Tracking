@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { useWebsiteCms } from "@/components/providers/CmsProvider";
 import { useCustomerCompany } from "@/components/providers/CompanyProvider";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ export function CustomerLayout({
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const company = useCustomerCompany();
+  const { content } = useWebsiteCms();
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -242,9 +244,9 @@ export function CustomerLayout({
                 </div>
               ) : (
                 <>
-                  {company.description ? (
+                  {content.footerDescription || company.description ? (
                     <p className="max-w-sm text-sm leading-relaxed text-zinc-500">
-                      {company.description}
+                      {content.footerDescription || company.description}
                     </p>
                   ) : null}
                   {company.headquarters ? (
@@ -258,41 +260,50 @@ export function CustomerLayout({
 
             <div className="space-y-3 md:col-span-3">
               <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
-                Quick Links
+                {content.footerQuickLinksTitle || "Quick Links"}
               </h3>
               <ul className="space-y-2 text-sm text-zinc-600">
-                {CUSTOMER_NAV.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="transition-colors hover:text-charcoal"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link
-                    href="/contact"
-                    className="transition-colors hover:text-charcoal"
-                  >
-                    Contact
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/track-now"
-                    className="transition-colors hover:text-charcoal"
-                  >
-                    Track Now
-                  </Link>
-                </li>
+                {(content.footerQuickLinks &&
+                content.footerQuickLinks.length > 0
+                  ? content.footerQuickLinks
+                  : [
+                      ...CUSTOMER_NAV.map((item) => ({
+                        label: item.label,
+                        href: item.href,
+                      })),
+                      { label: "Contact", href: "/contact" },
+                      { label: "Track Now", href: "/track-now" },
+                    ]
+                ).map((item, idx) => {
+                  const isExternal = /^https?:\/\//i.test(item.href);
+                  return (
+                    <li key={`${item.href}-${idx}`}>
+                      {isExternal ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transition-colors hover:text-charcoal"
+                        >
+                          {item.label}
+                        </a>
+                      ) : (
+                        <Link
+                          href={item.href}
+                          className="transition-colors hover:text-charcoal"
+                        >
+                          {item.label}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
             <div className="space-y-3 md:col-span-4">
               <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
-                Contact Information
+                {content.footerContactTitle || "Contact Information"}
               </h3>
               <div className="space-y-1.5 text-sm text-zinc-600">
                 {!company.isLoaded ? (
@@ -338,16 +349,20 @@ export function CustomerLayout({
                   ))}
                 </div>
               ) : null}
-              <p className="pt-1 text-xs text-zinc-400">
-                24/7 Parcel Tracking · Operations Support
-              </p>
+              {content.footerNote ? (
+                <p className="pt-1 text-xs text-zinc-400">
+                  {content.footerNote}
+                </p>
+              ) : null}
             </div>
           </div>
 
           <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-zinc-100 pt-6 text-xs text-zinc-400 sm:flex-row sm:items-center">
             <span>
-              © {new Date().getUTCFullYear()}{" "}
-              {company.companyName || "Courier Services"}. All rights reserved.
+              {content.footerCopyright ||
+                `© ${new Date().getUTCFullYear()} ${
+                  company.companyName || "Courier Services"
+                }. All rights reserved.`}
             </span>
             {company.tagline ? <span>{company.tagline}</span> : null}
           </div>

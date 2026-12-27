@@ -14,6 +14,7 @@ export interface CmsFeatureItem {
   icon: string;
   title: string;
   description: string;
+  imageUrl?: string | null;
 }
 
 export interface CmsTrackInstructionItem {
@@ -70,24 +71,28 @@ export const DEFAULT_WHY_CHOOSE_ITEMS: CmsFeatureItem[] = [
     title: "Reliable Delivery",
     description:
       "Consistent transit schedules and disciplined hub-to-hub dispatch execution.",
+    imageUrl: "/images/why-us/reliable-delivery.jpg",
   },
   {
     icon: "eye",
     title: "Shipment Visibility",
     description:
       "Clear chronological milestones capturing status, location, date, and time.",
+    imageUrl: "/images/why-us/shipment-visibility.jpg",
   },
   {
     icon: "shield-check",
     title: "Easy Tracking",
     description:
       "Instant guest tracking by consignment ID with zero sign-up barriers.",
+    imageUrl: "/images/why-us/easy-tracking.jpg",
   },
   {
     icon: "headphones",
     title: "Customer Support",
     description:
       "Responsive dispatch coordination for delivery inquiries and assistance.",
+    imageUrl: "/images/why-us/customer-support.jpg",
   },
 ];
 
@@ -167,6 +172,7 @@ export const DEFAULT_SERVICES_SEED = [
       "Guest consignment tracking with zero sign-up",
     ],
     estimatedTransit: "2–5 Business Days",
+    imageUrl: "/images/services/domestic-courier.jpg",
     icon: "truck",
     sortOrder: 1,
     isActive: true,
@@ -185,6 +191,7 @@ export const DEFAULT_SERVICES_SEED = [
       "Clear timestamped milestone updates",
     ],
     estimatedTransit: "24–48 Hours (Select Corridors)",
+    imageUrl: "/images/services/express-delivery.jpg",
     icon: "zap",
     sortOrder: 2,
     isActive: true,
@@ -203,6 +210,7 @@ export const DEFAULT_SERVICES_SEED = [
       "Dedicated dispatch coordination desk",
     ],
     estimatedTransit: "Scheduled SLA Routing",
+    imageUrl: "/images/services/business-logistics.jpg",
     icon: "building",
     sortOrder: 3,
     isActive: true,
@@ -221,6 +229,7 @@ export const DEFAULT_SERVICES_SEED = [
       "Direct recipient handover verification",
     ],
     estimatedTransit: "3–6 Business Days",
+    imageUrl: "/images/services/parcel-transportation.jpg",
     icon: "package",
     sortOrder: 4,
     isActive: true,
@@ -268,4 +277,19 @@ export const DEFAULT_FAQS_SEED = [
     sortOrder: 5,
     isActive: true,
   },
+];
+
+export interface CmsFooterLinkItem {
+  label: string;
+  href: string;
+}
+
+export const DEFAULT_FOOTER_QUICK_LINKS: CmsFooterLinkItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Track", href: "/track" },
+  { label: "Services", href: "/services" },
+  { label: "About Us", href: "/about" },
+  { label: "Support", href: "/support" },
+  { label: "Contact", href: "/contact" },
+  { label: "Track Now", href: "/track-now" },
 ];

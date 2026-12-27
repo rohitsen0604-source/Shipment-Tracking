@@ -14,6 +14,7 @@ export interface CmsFeatureItem {
   icon: string;
   title: string;
   description: string;
+  imageUrl?: string | null;
 }
 
 export interface CmsTrackInstructionItem {
@@ -25,6 +26,11 @@ export interface CmsTrackInstructionItem {
 export interface CmsStatusGuideItem {
   label: string;
   detail: string;
+}
+
+export interface CmsFooterLinkItem {
+  label: string;
+  href: string;
 }
 
 export interface WebsiteContentDto {
@@ -87,6 +93,17 @@ export interface WebsiteContentDto {
   contactPageDescription: string;
   contactSectionEyebrow: string;
   contactSectionTitle: string;
+  contactSectionDescription: string;
+  contactCardBadge: string;
+  contactCardTitle: string;
+  contactCardDescription: string;
+  contactCardLinkLabel: string;
+  footerDescription: string;
+  footerNote: string;
+  footerCopyright: string;
+  footerQuickLinksTitle?: string;
+  footerContactTitle?: string;
+  footerQuickLinks?: CmsFooterLinkItem[] | null;
 
   createdAt: string;
   updatedAt: string;
@@ -101,6 +118,7 @@ export interface CourierServiceDto {
   fullDescription: string;
   highlights: string[];
   estimatedTransit: string | null;
+  imageUrl: string | null;
   icon: string;
   sortOrder: number;
   isActive: boolean;

@@ -27,12 +27,21 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { fetchPublicCmsBundle } from "@/lib/api/cms";
+import { resolveCustomerAssetUrl } from "@/lib/api/company";
 import type {
   CourierServiceDto,
   PublicCmsBundle,
   WebsiteContentDto,
   WebsiteFaqDto,
 } from "@/types/cms";
+
+export function resolveServiceImageUrl(
+  imageUrl: string | null | undefined
+): string | null {
+  if (!imageUrl) return null;
+  if (imageUrl.startsWith("/images/")) return imageUrl;
+  return resolveCustomerAssetUrl(imageUrl);
+}
 
 const CMS_ICON_MAP: Record<string, LucideIcon> = {
   truck: Truck,
@@ -119,24 +128,28 @@ const FALLBACK_CONTENT: WebsiteContentDto = {
       title: "Reliable Delivery",
       description:
         "Consistent transit schedules and disciplined hub-to-hub dispatch execution.",
+      imageUrl: "/images/why-us/reliable-delivery.jpg",
     },
     {
       icon: "eye",
       title: "Shipment Visibility",
       description:
         "Clear chronological milestones capturing status, location, date, and time.",
+      imageUrl: "/images/why-us/shipment-visibility.jpg",
     },
     {
       icon: "shield-check",
       title: "Easy Tracking",
       description:
         "Instant guest tracking by consignment ID with zero sign-up barriers.",
+      imageUrl: "/images/why-us/easy-tracking.jpg",
     },
     {
       icon: "headphones",
       title: "Customer Support",
       description:
         "Responsive dispatch coordination for delivery inquiries and assistance.",
+      imageUrl: "/images/why-us/customer-support.jpg",
     },
   ],
   trackPageEyebrow: "Public Tracking Portal",
@@ -232,6 +245,27 @@ const FALLBACK_CONTENT: WebsiteContentDto = {
     "Reach our support team directly via phone or email for active shipment inquiries, pickup coordination, or delivery assistance.",
   contactSectionEyebrow: "Customer Support",
   contactSectionTitle: "Questions about a shipment?",
+  contactSectionDescription:
+    "Reach our dispatch coordination team directly by phone or email for parcel inquiries and delivery assistance.",
+  contactCardBadge: "Direct Operations Assistance",
+  contactCardTitle: "Connect directly with our support team",
+  contactCardDescription:
+    "Keep your AWB tracking number handy when reaching out so our operations team can verify the latest transit checkpoint immediately.",
+  contactCardLinkLabel: "Track a Parcel First",
+  footerDescription: "",
+  footerNote: "24/7 Parcel Tracking · Operations Support",
+  footerCopyright: "",
+  footerQuickLinksTitle: "Quick Links",
+  footerContactTitle: "Contact Information",
+  footerQuickLinks: [
+    { label: "Home", href: "/" },
+    { label: "Track", href: "/track" },
+    { label: "Services", href: "/services" },
+    { label: "About Us", href: "/about" },
+    { label: "Support", href: "/support" },
+    { label: "Contact", href: "/contact" },
+    { label: "Track Now", href: "/track-now" },
+  ],
   createdAt: "",
   updatedAt: "",
 };

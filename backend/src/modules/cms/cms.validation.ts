@@ -23,6 +23,20 @@ const featureItemSchema = z.object({
   icon: z.string().trim().min(1).max(40).default("shield-check"),
   title: requiredTrimmed(2, 80, "Card title"),
   description: requiredTrimmed(4, 350, "Card description"),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(500, "Image URL cannot exceed 500 characters.")
+    .refine(
+      (val) =>
+        val === "" ||
+        val.startsWith("/images/") ||
+        val.startsWith("/api/") ||
+        /^https?:\/\/.+/i.test(val),
+      "Image URL must be a valid https:// URL or /images/ path."
+    )
+    .nullable()
+    .optional(),
 });
 
 const trackInstructionSchema = z.object({
@@ -34,6 +48,11 @@ const trackInstructionSchema = z.object({
 const statusGuideItemSchema = z.object({
   label: requiredTrimmed(2, 80, "Status group label"),
   detail: requiredTrimmed(4, 300, "Status explanation"),
+});
+
+const footerLinkItemSchema = z.object({
+  label: requiredTrimmed(1, 50, "Link label"),
+  href: requiredTrimmed(1, 200, "Link URL"),
 });
 
 export const updateWebsiteContentSchema = z.object({
@@ -95,6 +114,17 @@ export const updateWebsiteContentSchema = z.object({
   contactPageDescription: requiredTrimmed(10, 450, "Contact page description").optional(),
   contactSectionEyebrow: requiredTrimmed(2, 80, "Contact section eyebrow").optional(),
   contactSectionTitle: requiredTrimmed(4, 160, "Contact section title").optional(),
+  contactSectionDescription: z.string().trim().max(500).optional(),
+  contactCardBadge: z.string().trim().max(80).optional(),
+  contactCardTitle: z.string().trim().max(160).optional(),
+  contactCardDescription: z.string().trim().max(500).optional(),
+  contactCardLinkLabel: z.string().trim().max(80).optional(),
+  footerDescription: z.string().trim().max(400).optional(),
+  footerNote: z.string().trim().max(160).optional(),
+  footerCopyright: z.string().trim().max(200).optional(),
+  footerQuickLinksTitle: z.string().trim().max(80).optional(),
+  footerContactTitle: z.string().trim().max(80).optional(),
+  footerQuickLinks: z.array(footerLinkItemSchema).max(12).nullable().optional(),
 });
 
 export type UpdateWebsiteContentInput = z.infer<
@@ -132,6 +162,20 @@ export const createCourierServiceSchema = z.object({
     .string()
     .trim()
     .max(80, "Estimated transit cannot exceed 80 characters.")
+    .nullable()
+    .optional(),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(500, "Image URL cannot exceed 500 characters.")
+    .refine(
+      (val) =>
+        val === "" ||
+        val.startsWith("/images/") ||
+        val.startsWith("/api/") ||
+        /^https?:\/\/.+/i.test(val),
+      "Image URL must be a valid https:// URL or /images/ path."
+    )
     .nullable()
     .optional(),
   icon: z

@@ -219,6 +219,17 @@ model WebsiteContent {
   contactPageDescription String  @default("Our operations and customer care desk is ready to help with consignment updates, delivery instructions, or business shipping inquiries.")
   contactSectionEyebrow String   @default("Customer Support")
   contactSectionTitle   String   @default("Questions about a shipment?")
+  contactSectionDescription String @default("Reach our dispatch coordination team directly by phone or email for parcel inquiries and delivery assistance.")
+  contactCardBadge      String   @default("Direct Operations Assistance")
+  contactCardTitle      String   @default("Connect directly with our support team")
+  contactCardDescription String  @default("Keep your AWB tracking number handy when reaching out so our operations team can verify the latest transit checkpoint immediately.")
+  contactCardLinkLabel  String   @default("Track a Parcel First")
+  footerDescription     String   @default("")
+  footerNote            String   @default("24/7 Parcel Tracking · Operations Support")
+  footerCopyright       String   @default("")
+  footerQuickLinksTitle String   @default("Quick Links")
+  footerContactTitle    String   @default("Contact Information")
+  footerQuickLinks      Json?
 
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
@@ -235,6 +246,7 @@ model CourierService {
   fullDescription  String
   highlights       Json
   estimatedTransit String?
+  imageUrl         String?
   icon             String   @default("truck")
   sortOrder        Int      @default(0)
   isActive         Boolean  @default(true)

@@ -1,3 +1,4 @@
+import { adminEnv } from "@/config/env";
 import type {
   AdminCmsBundle,
   CourierServiceDto,
@@ -7,6 +8,26 @@ import type {
   WebsiteFaqDto,
 } from "@/types/cms";
 import { apiClient } from "./client";
+
+export function resolveAdminServiceImageUrl(
+  imageUrl: string | null | undefined
+): string | null {
+  if (!imageUrl) return null;
+  if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+    return imageUrl;
+  }
+  if (imageUrl.startsWith("/api/")) {
+    const backendOrigin = adminEnv.apiBaseUrl.replace(/\/api$/, "");
+    return `${backendOrigin}${imageUrl}`;
+  }
+  if (imageUrl.startsWith("/images/")) {
+    const customerOrigin = (
+      process.env.NEXT_PUBLIC_CUSTOMER_URL || "http://localhost:3000"
+    ).replace(/\/+$/, "");
+    return `${customerOrigin}${imageUrl}`;
+  }
+  return imageUrl;
+}
 
 export async function fetchAdminCmsBundle(): Promise<AdminCmsBundle> {
   return apiClient.get<AdminCmsBundle>("/cms", { cache: "no-store" });
@@ -29,9 +50,56 @@ export interface CourierServicePayload {
   fullDescription: string;
   highlights: string[];
   estimatedTransit?: string | null;
+  imageUrl?: string | null;
   icon: ServiceIconName;
   sortOrder: number;
   isActive: boolean;
+}
+
+export async function uploadAdminCourierServiceImage(
+  id: string,
+  file: File
+): Promise<{ service: CourierServiceDto; message: string }> {
+  const formData = new FormData();
+  formData.append("image", file);
+  const res = await fetch(
+    `${adminEnv.apiBaseUrl}/cms/services/${encodeURIComponent(id)}/image`,
+    {
+      method: "POST",
+      body: formData,
+      credentials: "include",
+    }
+  );
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json?.error?.message ?? "Failed to upload service image.");
+  }
+  return json.data as { service: CourierServiceDto; message: string };
+}
+
+export async function uploadAdminWhyChooseImage(
+  index: number,
+  file: File
+): Promise<{ content: WebsiteContentDto; imageUrl: string; message: string }> {
+  const formData = new FormData();
+  formData.append("image", file);
+  const res = await fetch(
+    `${adminEnv.apiBaseUrl}/cms/why-us/${index}/image`,
+    {
+      method: "POST",
+      body: formData,
+      credentials: "include",
+    }
+  );
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json?.error?.message ?? "Failed to upload feature image.");
+  }
+  return json.data as {
+    content: WebsiteContentDto;
+    imageUrl: string;
+    message: string;
+  };
 }
 
 export async function createAdminCourierService(

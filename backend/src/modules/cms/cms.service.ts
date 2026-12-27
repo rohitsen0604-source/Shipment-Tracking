@@ -1,9 +1,14 @@
+import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { Prisma } from "@prisma/client";
+import { env } from "../../config/env";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../middleware/errorHandler";
 import {
   DEFAULT_ABOUT_PILLARS,
   DEFAULT_FAQS_SEED,
+  DEFAULT_FOOTER_QUICK_LINKS,
   DEFAULT_HERO_STATS,
   DEFAULT_HOW_IT_WORKS_STEPS,
   DEFAULT_SERVICES_SEED,
@@ -37,6 +42,7 @@ const buildDefaultContentData = () => ({
   trackInstructions: DEFAULT_TRACK_INSTRUCTIONS as unknown as Prisma.InputJsonValue,
   aboutPillars: DEFAULT_ABOUT_PILLARS as unknown as Prisma.InputJsonValue,
   supportStatusGuide: DEFAULT_SUPPORT_STATUS_GUIDE as unknown as Prisma.InputJsonValue,
+  footerQuickLinks: DEFAULT_FOOTER_QUICK_LINKS as unknown as Prisma.InputJsonValue,
 });
 
 export const ensureCmsBootstrapped = async () => {
@@ -67,6 +73,38 @@ export const ensureCmsBootstrapped = async () => {
       if (faqCount === 0) {
         await prisma.websiteFaq.createMany({
           data: DEFAULT_FAQS_SEED,
+        });
+      }
+    }
+
+    // Backfill default card images on seeded services when imageUrl is not yet set
+    for (const seed of DEFAULT_SERVICES_SEED) {
+      if (seed.imageUrl) {
+        await prisma.courierService.updateMany({
+          where: { slug: seed.slug, imageUrl: null },
+          data: { imageUrl: seed.imageUrl },
+        });
+      }
+    }
+
+    // Backfill default feature images on whyChooseItems when imageUrl key is missing
+    if (Array.isArray(content.whyChooseItems)) {
+      let changed = false;
+      const updatedItems = (
+        content.whyChooseItems as Array<Record<string, unknown>>
+      ).map((item, idx) => {
+        if (item.imageUrl === undefined && DEFAULT_WHY_CHOOSE_ITEMS[idx]?.imageUrl) {
+          changed = true;
+          return { ...item, imageUrl: DEFAULT_WHY_CHOOSE_ITEMS[idx].imageUrl };
+        }
+        return item;
+      });
+      if (changed) {
+        content = await prisma.websiteContent.update({
+          where: { id: WEBSITE_CONTENT_ID },
+          data: {
+            whyChooseItems: updatedItems as unknown as Prisma.InputJsonValue,
+          },
         });
       }
     }
@@ -169,6 +207,19 @@ export const updateWebsiteContent = async (input: UpdateWebsiteContentInput) => 
     data.trackInstructions = input.trackInstructions as unknown as Prisma.InputJsonValue;
   }
 
+  if (input.trackNowPageEyebrow !== undefined) {
+    data.trackNowPageEyebrow = input.trackNowPageEyebrow;
+  }
+  if (input.trackNowPageTitle !== undefined) {
+    data.trackNowPageTitle = input.trackNowPageTitle;
+  }
+  if (input.trackNowPageDescription !== undefined) {
+    data.trackNowPageDescription = input.trackNowPageDescription;
+  }
+  if (input.trackNowInputPlaceholder !== undefined) {
+    data.trackNowInputPlaceholder = input.trackNowInputPlaceholder;
+  }
+
   if (input.servicesPageEyebrow !== undefined) {
     data.servicesPageEyebrow = input.servicesPageEyebrow;
   }
@@ -188,6 +239,7 @@ export const updateWebsiteContent = async (input: UpdateWebsiteContentInput) => 
   if (input.aboutEyebrow !== undefined) data.aboutEyebrow = input.aboutEyebrow;
   if (input.aboutTitle !== undefined) data.aboutTitle = input.aboutTitle;
   if (input.aboutMissionBody !== undefined) data.aboutMissionBody = input.aboutMissionBody;
+  if (input.aboutVisionBody !== undefined) data.aboutVisionBody = input.aboutVisionBody;
   if (input.aboutPillars !== undefined) {
     data.aboutPillars = input.aboutPillars as unknown as Prisma.InputJsonValue;
   }
@@ -220,6 +272,39 @@ export const updateWebsiteContent = async (input: UpdateWebsiteContentInput) => 
   if (input.contactSectionTitle !== undefined) {
     data.contactSectionTitle = input.contactSectionTitle;
   }
+  if (input.contactSectionDescription !== undefined) {
+    data.contactSectionDescription = input.contactSectionDescription;
+  }
+  if (input.contactCardBadge !== undefined) {
+    data.contactCardBadge = input.contactCardBadge;
+  }
+  if (input.contactCardTitle !== undefined) {
+    data.contactCardTitle = input.contactCardTitle;
+  }
+  if (input.contactCardDescription !== undefined) {
+    data.contactCardDescription = input.contactCardDescription;
+  }
+  if (input.contactCardLinkLabel !== undefined) {
+    data.contactCardLinkLabel = input.contactCardLinkLabel;
+  }
+  if (input.footerDescription !== undefined) {
+    data.footerDescription = input.footerDescription;
+  }
+  if (input.footerNote !== undefined) {
+    data.footerNote = input.footerNote;
+  }
+  if (input.footerCopyright !== undefined) {
+    data.footerCopyright = input.footerCopyright;
+  }
+  if (input.footerQuickLinksTitle !== undefined) {
+    data.footerQuickLinksTitle = input.footerQuickLinksTitle;
+  }
+  if (input.footerContactTitle !== undefined) {
+    data.footerContactTitle = input.footerContactTitle;
+  }
+  if (input.footerQuickLinks !== undefined) {
+    data.footerQuickLinks = input.footerQuickLinks as unknown as Prisma.InputJsonValue;
+  }
 
   return prisma.websiteContent.update({
     where: { id: WEBSITE_CONTENT_ID },
@@ -248,6 +333,7 @@ export const createCourierService = async (input: CreateCourierServiceInput) => 
       fullDescription: input.fullDescription,
       highlights: input.highlights as unknown as Prisma.InputJsonValue,
       estimatedTransit: input.estimatedTransit?.trim() || null,
+      imageUrl: input.imageUrl?.trim() || null,
       icon: input.icon,
       sortOrder: input.sortOrder,
       isActive: input.isActive,
@@ -293,6 +379,9 @@ export const updateCourierService = async (
   if (input.estimatedTransit !== undefined) {
     data.estimatedTransit = input.estimatedTransit?.trim() || null;
   }
+  if (input.imageUrl !== undefined) {
+    data.imageUrl = input.imageUrl?.trim() || null;
+  }
   if (input.icon !== undefined) data.icon = input.icon;
   if (input.sortOrder !== undefined) data.sortOrder = input.sortOrder;
   if (input.isActive !== undefined) data.isActive = input.isActive;
@@ -308,6 +397,187 @@ export const deleteCourierService = async (id: string) => {
 
   await prisma.courierService.delete({ where: { id } });
   return { id };
+};
+
+export const MAX_SERVICE_IMAGE_BYTES = 3 * 1024 * 1024;
+
+const detectServiceImageType = (
+  buf: Buffer
+): { ext: string; mime: string } | null => {
+  if (buf.length < 12) return null;
+  // PNG
+  if (
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47
+  ) {
+    return { ext: "png", mime: "image/png" };
+  }
+  // JPEG
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { ext: "jpg", mime: "image/jpeg" };
+  }
+  // WEBP
+  if (
+    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buf.subarray(8, 12).toString("ascii") === "WEBP"
+  ) {
+    return { ext: "webp", mime: "image/webp" };
+  }
+  return null;
+};
+
+const getServiceImagesDir = () =>
+  path.resolve(env.uploadDirectory, "services");
+
+export const uploadCourierServiceImage = async (
+  id: string,
+  file: Express.Multer.File | undefined
+) => {
+  if (!file || !file.buffer || file.buffer.length === 0) {
+    throw new AppError("Image file is required.", 400, "IMAGE_REQUIRED");
+  }
+
+  const existing = await prisma.courierService.findUnique({ where: { id } });
+  if (!existing) {
+    throw new AppError("Service module not found.", 404, "SERVICE_NOT_FOUND");
+  }
+
+  const detected = detectServiceImageType(file.buffer);
+  if (!detected) {
+    throw new AppError(
+      "Only PNG, JPEG, or WEBP images are supported.",
+      400,
+      "INVALID_IMAGE_FORMAT"
+    );
+  }
+
+  const dir = getServiceImagesDir();
+  await fs.mkdir(dir, { recursive: true });
+
+  // Clean up previous uploaded files for this service id
+  try {
+    const files = await fs.readdir(dir);
+    await Promise.all(
+      files
+        .filter((f) => f.startsWith(`${id}-`))
+        .map((f) => fs.unlink(path.join(dir, f)).catch(() => undefined))
+    );
+  } catch {
+    // ignore cleanup failures
+  }
+
+  const filename = `${id}-${crypto.randomBytes(6).toString("hex")}.${detected.ext}`;
+  await fs.writeFile(path.join(dir, filename), file.buffer);
+
+  const imageUrl = `/api/public/cms/services/${encodeURIComponent(id)}/image?v=${Date.now()}`;
+  return prisma.courierService.update({
+    where: { id },
+    data: { imageUrl },
+  });
+};
+
+export const readCourierServiceImageFile = async (
+  id: string
+): Promise<{ buffer: Buffer; mime: string } | null> => {
+  const dir = getServiceImagesDir();
+  try {
+    const files = await fs.readdir(dir);
+    const match = files.find((f) => f.startsWith(`${id}-`));
+    if (!match) return null;
+    const buffer = await fs.readFile(path.join(dir, match));
+    const ext = path.extname(match).toLowerCase();
+    const mime =
+      ext === ".png"
+        ? "image/png"
+        : ext === ".webp"
+        ? "image/webp"
+        : "image/jpeg";
+    return { buffer, mime };
+  } catch {
+    return null;
+  }
+};
+
+const getWhyUsImagesDir = () => path.resolve(env.uploadDirectory, "why-us");
+
+export const uploadWhyChooseItemImage = async (
+  index: number,
+  file: Express.Multer.File | undefined
+) => {
+  if (!file || !file.buffer || file.buffer.length === 0) {
+    throw new AppError("Image file is required.", 400, "IMAGE_REQUIRED");
+  }
+
+  const content = await ensureCmsBootstrapped();
+  const items = Array.isArray(content.whyChooseItems)
+    ? [...(content.whyChooseItems as Array<Record<string, unknown>>)]
+    : [];
+
+  if (index < 0 || index >= items.length) {
+    throw new AppError("Feature card index out of range.", 404, "ITEM_NOT_FOUND");
+  }
+
+  const detected = detectServiceImageType(file.buffer);
+  if (!detected) {
+    throw new AppError(
+      "Only PNG, JPEG, or WEBP images are supported.",
+      400,
+      "INVALID_IMAGE_FORMAT"
+    );
+  }
+
+  const dir = getWhyUsImagesDir();
+  await fs.mkdir(dir, { recursive: true });
+
+  try {
+    const files = await fs.readdir(dir);
+    await Promise.all(
+      files
+        .filter((f) => f.startsWith(`why-${index}-`))
+        .map((f) => fs.unlink(path.join(dir, f)).catch(() => undefined))
+    );
+  } catch {
+    // ignore cleanup failures
+  }
+
+  const filename = `why-${index}-${crypto.randomBytes(6).toString("hex")}.${detected.ext}`;
+  await fs.writeFile(path.join(dir, filename), file.buffer);
+
+  const imageUrl = `/api/public/cms/why-us/${index}/image?v=${Date.now()}`;
+  items[index] = { ...items[index], imageUrl };
+
+  const updated = await prisma.websiteContent.update({
+    where: { id: WEBSITE_CONTENT_ID },
+    data: {
+      whyChooseItems: items as unknown as Prisma.InputJsonValue,
+    },
+  });
+
+  return { content: updated, imageUrl };
+};
+
+export const readWhyChooseItemImageFile = async (
+  index: number
+): Promise<{ buffer: Buffer; mime: string } | null> => {
+  const dir = getWhyUsImagesDir();
+  try {
+    const files = await fs.readdir(dir);
+    const match = files.find((f) => f.startsWith(`why-${index}-`));
+    if (!match) return null;
+    const buffer = await fs.readFile(path.join(dir, match));
+    const ext = path.extname(match).toLowerCase();
+    const mime =
+      ext === ".png"
+        ? "image/png"
+        : ext === ".webp"
+        ? "image/webp"
+        : "image/jpeg";
+    return { buffer, mime };
+  } catch {
+    return null;
+  }
 };
 
 export const createWebsiteFaq = async (input: CreateWebsiteFaqInput) => {

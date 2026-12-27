@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import {
   AlertCircle,
   CheckCircle2,
   Edit3,
+  ImageIcon,
   Plus,
   Save,
   Trash2,
   Truck,
+  Upload,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +19,9 @@ import { Input } from "@/components/ui/Input";
 import {
   createAdminCourierService,
   deleteAdminCourierService,
+  resolveAdminServiceImageUrl,
   updateAdminCourierService,
+  uploadAdminCourierServiceImage,
 } from "@/lib/api/cms";
 import type { CourierServiceDto, ServiceIconName } from "@/types/cms";
 
@@ -45,6 +49,7 @@ interface ServiceFormState {
   fullDescription: string;
   highlightsText: string;
   estimatedTransit: string;
+  imageUrl: string;
   icon: ServiceIconName;
   sortOrder: number;
   isActive: boolean;
@@ -58,6 +63,7 @@ const EMPTY_FORM: ServiceFormState = {
   fullDescription: "",
   highlightsText: "",
   estimatedTransit: "",
+  imageUrl: "",
   icon: "truck",
   sortOrder: 0,
   isActive: true,
@@ -66,7 +72,10 @@ const EMPTY_FORM: ServiceFormState = {
 export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<ServiceFormState>(EMPTY_FORM);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingPreviewUrl, setPendingPreviewUrl] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +83,8 @@ export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
   const openCreate = () => {
     setError(null);
     setFeedback(null);
+    setPendingFile(null);
+    setPendingPreviewUrl(null);
     setForm({
       ...EMPTY_FORM,
       sortOrder: services.length + 1,
@@ -84,6 +95,8 @@ export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
   const openEdit = (svc: CourierServiceDto) => {
     setError(null);
     setFeedback(null);
+    setPendingFile(null);
+    setPendingPreviewUrl(null);
     setForm({
       id: svc.id,
       title: svc.title,
@@ -92,11 +105,49 @@ export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
       fullDescription: svc.fullDescription,
       highlightsText: svc.highlights.join("\n"),
       estimatedTransit: svc.estimatedTransit ?? "",
+      imageUrl: svc.imageUrl ?? "",
       icon: svc.icon,
       sortOrder: svc.sortOrder,
       isActive: svc.isActive,
     });
     setFormOpen(true);
+  };
+
+  const handleImageFileSelect = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setError("Please select a PNG, JPEG, or WEBP image.");
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setError("Service image cannot exceed 3 MB.");
+      return;
+    }
+
+    setError(null);
+    if (form.id) {
+      setIsUploadingImage(true);
+      try {
+        const res = await uploadAdminCourierServiceImage(form.id, file);
+        setForm((p) => ({ ...p, imageUrl: res.service.imageUrl ?? "" }));
+        onChanged(
+          services.map((s) => (s.id === res.service.id ? res.service : s))
+        );
+        setFeedback(res.message);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to upload image."
+        );
+      } finally {
+        setIsUploadingImage(false);
+      }
+    } else {
+      setPendingFile(file);
+      setPendingPreviewUrl(URL.createObjectURL(file));
+    }
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -124,6 +175,7 @@ export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
         fullDescription: form.fullDescription.trim(),
         highlights,
         estimatedTransit: form.estimatedTransit.trim() || null,
+        imageUrl: form.imageUrl.trim() || null,
         icon: form.icon,
         sortOrder: Number(form.sortOrder) || 0,
         isActive: form.isActive,
@@ -139,11 +191,21 @@ export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
         setFeedback(res.message);
       } else {
         const res = await createAdminCourierService(payload);
+        let createdService = res.service;
+        if (pendingFile) {
+          const uploadRes = await uploadAdminCourierServiceImage(
+            createdService.id,
+            pendingFile
+          );
+          createdService = uploadRes.service;
+        }
         onChanged(
-          [...services, res.service].sort((a, b) => a.sortOrder - b.sortOrder)
+          [...services, createdService].sort((a, b) => a.sortOrder - b.sortOrder)
         );
         setFeedback(res.message);
       }
+      setPendingFile(null);
+      setPendingPreviewUrl(null);
       setFormOpen(false);
     } catch (err) {
       setError(
@@ -325,6 +387,71 @@ export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
 
             <div className="sm:col-span-2 lg:col-span-3">
               <label className="mb-1.5 block text-xs font-semibold text-charcoal">
+                Card Visual Image (Upload or URL)
+              </label>
+              <div className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-white p-3 sm:flex-row sm:items-center">
+                <div className="h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-border-subtle bg-canvas">
+                  {pendingPreviewUrl ||
+                  resolveAdminServiceImageUrl(form.imageUrl) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={
+                        pendingPreviewUrl ||
+                        resolveAdminServiceImageUrl(form.imageUrl) ||
+                        ""
+                      }
+                      alt={form.title || "Service preview"}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-zinc-400">
+                      <ImageIcon className="h-5 w-5" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex-1 space-y-2">
+                  <input
+                    type="text"
+                    value={form.imageUrl}
+                    placeholder="/images/services/domestic-courier.jpg or https://..."
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, imageUrl: e.target.value }))
+                    }
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-charcoal outline-none focus:border-accent"
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3 py-1.5 text-xs font-semibold text-charcoal hover:bg-canvas">
+                      <Upload className="h-3.5 w-3.5 text-accent" />
+                      {isUploadingImage ? "Uploading..." : "Upload Image"}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="sr-only"
+                        disabled={isUploadingImage}
+                        onChange={(e) => void handleImageFileSelect(e)}
+                      />
+                    </label>
+                    {form.imageUrl || pendingPreviewUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setForm((p) => ({ ...p, imageUrl: "" }));
+                          setPendingFile(null);
+                          setPendingPreviewUrl(null);
+                        }}
+                        className="text-xs font-medium text-zinc-500 hover:text-red-600"
+                      >
+                        Clear image
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-3">
+              <label className="mb-1.5 block text-xs font-semibold text-charcoal">
                 Short Summary * (shown on Homepage cards)
               </label>
               <textarea
@@ -388,17 +515,29 @@ export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
       ) : null}
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        {services.map((svc) => (
-          <div
-            key={svc.id}
-            className={`flex flex-col justify-between rounded-2xl border p-4 ${
-              svc.isActive
-                ? "border-border-subtle bg-canvas/50"
-                : "border-dashed border-zinc-300 bg-zinc-50/70 opacity-75"
-            }`}
-          >
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
+        {services.map((svc) => {
+          const thumbUrl = resolveAdminServiceImageUrl(svc.imageUrl);
+          return (
+            <div
+              key={svc.id}
+              className={`flex flex-col justify-between rounded-2xl border p-4 ${
+                svc.isActive
+                  ? "border-border-subtle bg-canvas/50"
+                  : "border-dashed border-zinc-300 bg-zinc-50/70 opacity-75"
+              }`}
+            >
+              <div>
+                {thumbUrl ? (
+                  <div className="mb-3 aspect-[16/9] w-full overflow-hidden rounded-xl border border-border-subtle bg-white">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbUrl}
+                      alt={svc.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ) : null}
+                <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-zinc-500 border border-border-subtle">
                     #{svc.sortOrder}
@@ -452,7 +591,8 @@ export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
               </Button>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </Card>
   );

@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import multer from "multer";
 import { AppError } from "../../middleware/errorHandler";
 import {
   createCourierService,
@@ -7,9 +8,14 @@ import {
   deleteWebsiteFaq,
   getAdminCmsBundle,
   getPublicCmsBundle,
+  MAX_SERVICE_IMAGE_BYTES,
+  readCourierServiceImageFile,
+  readWhyChooseItemImageFile,
   updateCourierService,
   updateWebsiteContent,
   updateWebsiteFaq,
+  uploadCourierServiceImage,
+  uploadWhyChooseItemImage,
 } from "./cms.service";
 import {
   createCourierServiceSchema,
@@ -18,6 +24,129 @@ import {
   updateWebsiteContentSchema,
   updateWebsiteFaqSchema,
 } from "./cms.validation";
+
+const serviceImageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_SERVICE_IMAGE_BYTES, files: 1 },
+}).single("image");
+
+export const handleServiceImageUploadMiddleware = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  serviceImageUpload(req, res, (err: unknown) => {
+    if (err instanceof multer.MulterError) {
+      if (err.code === "LIMIT_FILE_SIZE") {
+        next(
+          new AppError(
+            "Service image exceeds the 3 MB maximum limit.",
+            400,
+            "FILE_TOO_LARGE"
+          )
+        );
+        return;
+      }
+      next(new AppError(err.message, 400, "UPLOAD_ERROR"));
+      return;
+    }
+    if (err) {
+      next(err);
+      return;
+    }
+    next();
+  });
+};
+
+export const handleUploadCourierServiceImage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = singleParam(req.params.id);
+    if (!id) {
+      throw new AppError("Service ID is required.", 400, "INVALID_SERVICE_ID");
+    }
+    const service = await uploadCourierServiceImage(id, req.file);
+    res.status(200).json({
+      success: true,
+      data: {
+        service,
+        message: "Service card image uploaded and published.",
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleGetPublicServiceImage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = singleParam(req.params.id);
+    if (!id) {
+      throw new AppError("Service ID is required.", 400, "INVALID_SERVICE_ID");
+    }
+    const file = await readCourierServiceImageFile(id);
+    if (!file) {
+      throw new AppError("Service image not found.", 404, "IMAGE_NOT_FOUND");
+    }
+    res.setHeader("Content-Type", file.mime);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.status(200).send(file.buffer);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleUploadWhyChooseImage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const idx = Number(singleParam(req.params.index));
+    if (!Number.isInteger(idx) || idx < 0) {
+      throw new AppError("Valid feature card index is required.", 400, "INVALID_INDEX");
+    }
+    const result = await uploadWhyChooseItemImage(idx, req.file);
+    res.status(200).json({
+      success: true,
+      data: {
+        ...result,
+        message: "Feature card image uploaded and published.",
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleGetPublicWhyChooseImage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const idx = Number(singleParam(req.params.index));
+    if (!Number.isInteger(idx) || idx < 0) {
+      throw new AppError("Valid feature card index is required.", 400, "INVALID_INDEX");
+    }
+    const file = await readWhyChooseItemImageFile(idx);
+    if (!file) {
+      throw new AppError("Feature image not found.", 404, "IMAGE_NOT_FOUND");
+    }
+    res.setHeader("Content-Type", file.mime);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.status(200).send(file.buffer);
+  } catch (error) {
+    next(error);
+  }
+};
 
 const singleParam = (raw: string | string[] | undefined): string =>
   (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";

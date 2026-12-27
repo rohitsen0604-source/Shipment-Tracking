@@ -11,6 +11,7 @@ import {
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
 import {
   getCmsIconComponent,
+  resolveServiceImageUrl,
   useWebsiteCms,
 } from "@/components/providers/CmsProvider";
 import { Card } from "@/components/ui/Card";
@@ -81,51 +82,75 @@ export default function ServicesPage() {
             <div className="grid gap-6 md:grid-cols-2">
               {activeServices.map((service, idx) => {
                 const Icon = getCmsIconComponent(service.icon);
+                const imgSrc = resolveServiceImageUrl(service.imageUrl);
                 return (
                   <FadeIn key={service.id} delay={idx * 0.05}>
                     <div id={service.slug} className="scroll-mt-24 h-full">
-                      <Card className="flex h-full flex-col justify-between rounded-3xl border-black/[0.06] bg-[#FAF9F7] p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300">
+                      <Card
+                        padded={false}
+                        className="group flex h-full flex-col justify-between overflow-hidden rounded-3xl border-black/[0.06] bg-[#FAF9F7] transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300"
+                      >
                         <div>
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-                              <Icon className="h-5 w-5" />
+                          {imgSrc ? (
+                            <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-black/[0.05] bg-white">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={imgSrc}
+                                alt={service.title}
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                              />
+                              <div className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/95 text-accent shadow-xs backdrop-blur-xs">
+                                <Icon className="h-5 w-5" />
+                              </div>
                             </div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              {service.estimatedTransit ? (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-medium text-zinc-500 border border-black/[0.06]">
-                                  <Clock className="h-3 w-3 text-accent" />
-                                  {service.estimatedTransit}
-                                </span>
-                              ) : null}
-                              <span className="rounded-full border border-black/[0.06] bg-white px-3 py-1 text-[11px] font-semibold text-zinc-600">
-                                {service.badge}
-                              </span>
-                            </div>
-                          </div>
-
-                          <h2 className="mt-5 text-xl font-bold tracking-tight text-charcoal">
-                            {service.title}
-                          </h2>
-                          <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                            {service.fullDescription || service.shortDescription}
-                          </p>
-
-                          {service.highlights.length > 0 ? (
-                            <ul className="mt-5 space-y-2 border-t border-zinc-200/80 pt-4">
-                              {service.highlights.map((point) => (
-                                <li
-                                  key={point}
-                                  className="flex items-center gap-2 text-xs font-medium text-zinc-700"
-                                >
-                                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" />
-                                  <span>{point}</span>
-                                </li>
-                              ))}
-                            </ul>
                           ) : null}
+
+                          <div className="p-7 pb-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              {!imgSrc ? (
+                                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                                  <Icon className="h-5 w-5" />
+                                </div>
+                              ) : (
+                                <span />
+                              )}
+                              <div className="flex flex-wrap items-center gap-2">
+                                {service.estimatedTransit ? (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-medium text-zinc-500 border border-black/[0.06]">
+                                    <Clock className="h-3 w-3 text-accent" />
+                                    {service.estimatedTransit}
+                                  </span>
+                                ) : null}
+                                <span className="rounded-full border border-black/[0.06] bg-white px-3 py-1 text-[11px] font-semibold text-zinc-600">
+                                  {service.badge}
+                                </span>
+                              </div>
+                            </div>
+
+                            <h2 className="mt-4 text-xl font-bold tracking-tight text-charcoal">
+                              {service.title}
+                            </h2>
+                            <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                              {service.fullDescription || service.shortDescription}
+                            </p>
+
+                            {service.highlights.length > 0 ? (
+                              <ul className="mt-5 space-y-2 border-t border-zinc-200/80 pt-4">
+                                {service.highlights.map((point) => (
+                                  <li
+                                    key={point}
+                                    className="flex items-center gap-2 text-xs font-medium text-zinc-700"
+                                  >
+                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" />
+                                    <span>{point}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : null}
+                          </div>
                         </div>
 
-                        <div className="mt-6 flex items-center justify-between border-t border-zinc-200/70 pt-4">
+                        <div className="mx-7 mb-6 flex items-center justify-between border-t border-zinc-200/70 pt-4">
                           <Link
                             href="/track"
                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-charcoal transition-colors hover:text-accent"

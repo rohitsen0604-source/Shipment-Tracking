@@ -5,7 +5,7 @@ export interface BrandConfig {
 }
 
 export const brandConfig: BrandConfig = {
-  name: "Courier Console",
-  shortName: "CC",
-  tagline: "Courier Operations & Dispatch Management",
+  name: "Skypost Express",
+  shortName: "SE",
+  tagline: "Domestic & International Courier Service",
 };

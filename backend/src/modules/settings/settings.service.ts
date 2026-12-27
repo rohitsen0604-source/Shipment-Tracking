@@ -120,7 +120,18 @@ export const ensureCompanySettingsRecord =
       return await prisma.companySettings.create({
         data: {
           id: COMPANY_SETTINGS_ID,
-          companyName: "CourierFlow",
+          companyName: "Skypost Express",
+          tagline: "Domestic & International Courier Service",
+          address:
+            "Shop No. 14, Omkar Bhawan, Street No. 2, Koldungri, Near Jambo Darshan, Andheri East",
+          city: "Mumbai",
+          state: "Maharashtra",
+          pincode: "400069",
+          phone: "+91 7717508209",
+          websiteUrl: "https://skypost-express-domestic.grexa.site",
+          businessHours: "Monday - Sunday: 24 Hours",
+          description:
+            "In Andheri East, Mumbai, Skypost Express Domestic & International Courier Service is a trusted courier service for fast domestic and international deliveries, door-to-door service, safe packaging, and clear tracking.",
           trackingPrefix: process.env.TRACKING_PREFIX || "TRK",
           customerTrackingUrl: env.customerPublicUrl,
         },

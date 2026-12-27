@@ -5,8 +5,8 @@ export interface BrandConfig {
 }
 
 export const brandConfig: BrandConfig = {
-  name: "Courier Portal",
-  tagline: "Courier & Parcel Logistics",
+  name: "Skypost Express",
+  tagline: "Domestic & International Courier Service",
   description:
-    "Fast, reliable, and transparent courier delivery with milestone-verified shipment tracking from pickup to doorstep.",
+    "Trusted courier service in Andheri East, Mumbai for fast domestic and international parcel delivery with live milestone tracking.",
 };

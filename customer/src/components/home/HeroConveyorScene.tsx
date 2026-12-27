@@ -3,140 +3,72 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
-interface BeltItemConfig {
+interface ParcelSlot {
   id: string;
-  kind: "parcel-lg" | "parcel-sm" | "van" | "parcel-md";
-  /** Initial normalized progress along the conveyor path [0..1] */
+  baseScale: number;
   offset: number;
 }
 
-const BELT_ITEMS: BeltItemConfig[] = [
-  { id: "item-1", kind: "parcel-lg", offset: 0.14 },
-  { id: "item-2", kind: "parcel-sm", offset: 0.34 },
-  { id: "item-3", kind: "van", offset: 0.56 },
-  { id: "item-4", kind: "parcel-md", offset: 0.78 },
-  { id: "item-5", kind: "parcel-sm", offset: 0.94 },
+/**
+ * All items ride ONE shared belt timeline [0..1] at identical speed so
+ * parcels and the courier van maintain fixed spacing and never collide.
+ */
+const PARCEL_SLOTS: ParcelSlot[] = [
+  { id: "parcel-a", baseScale: 0.3, offset: 0.04 },
+  { id: "parcel-b", baseScale: 0.27, offset: 0.28 },
+  { id: "parcel-c", baseScale: 0.34, offset: 0.78 },
 ];
 
+const VAN_OFFSET = 0.53;
+
 /**
- * Exact conveyor centerline in 1344x756 diorama coordinates:
- * emerges from inside the glowing orange hub tunnel, rounds the front-left bend,
- * and glides straight down-right toward the foreground.
+ * Pixel-verified true visual center between top copper curb and bottom orange rail
+ * in 1344x756 diorama space (verified in scratch/true_center_check.jpg).
  */
-const CONVEYOR_PATH_D =
-  "M 692 344 L 614 378 Q 576 396 620 424 L 1370 742";
+const BELT_CENTERLINE_D =
+  "M 684 360 L 642 392 Q 626 406 656 422 L 712 452 L 775 486 L 834 522 L 984 608 L 1134 693 L 1284 778";
 
-function IsometricParcel({
-  scale = 1,
-  variant = "lg",
+function AlloySpokes({
+  cx,
+  cy,
+  rx,
+  ry,
+  tiltDeg,
+  spokeRef,
 }: {
-  scale?: number;
-  variant?: "lg" | "md" | "sm";
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+  tiltDeg: number;
+  spokeRef: (el: SVGGElement | null) => void;
 }) {
-  const s = variant === "lg" ? 1 : variant === "md" ? 0.88 : 0.72;
-  const finalScale = scale * s;
-
   return (
-    <g transform={`scale(${finalScale})`}>
-      {/* Soft contact shadow on moving belt */}
-      <ellipse cx="2" cy="14" rx="28" ry="12" fill="rgba(10,12,15,0.42)" />
-
-      {/* Right shaded face */}
-      <polygon
-        points="0,20 26,7 26,-19 0,-6"
-        fill="#B68658"
-        stroke="#8C6239"
-        strokeWidth="0.7"
-      />
-      {/* Left front face */}
-      <polygon
-        points="0,20 -26,7 -26,-19 0,-6"
-        fill="#CFA070"
-        stroke="#8C6239"
-        strokeWidth="0.7"
-      />
-      {/* Sunlit top face */}
-      <polygon
-        points="0,-6 26,-19 0,-32 -26,-19"
-        fill="#E6BE94"
-        stroke="#B68658"
-        strokeWidth="0.7"
-      />
-
-      {/* Packing tape stripe across top & front */}
-      <polygon
-        points="-4,-8 4,-4 22,-13 14,-17"
-        fill="rgba(255,244,230,0.55)"
-      />
-      <polygon
-        points="-12,-14 -6,-11 -6,12 -12,9"
-        fill="rgba(255,244,230,0.28)"
-      />
-
-      {/* Shipping label + orange accent */}
-      <polygon
-        points="6,-1 20,-8 20,1 6,8"
-        fill="#F8FAFC"
-        opacity="0.92"
-      />
-      <polygon points="8,1 14,-2 14,1 8,4" fill="#F97316" />
-    </g>
-  );
-}
-
-function IsometricCourierVan() {
-  return (
-    <g transform="scale(1.04)">
-      {/* Grounded contact shadow */}
-      <ellipse cx="4" cy="16" rx="56" ry="20" fill="rgba(10,12,15,0.48)" />
-
-      {/* Wheels */}
-      <ellipse cx="-24" cy="11" rx="7" ry="9" fill="#18191D" />
-      <ellipse cx="-24" cy="11" rx="3.2" ry="4.5" fill="#94A3B8" />
-      <ellipse cx="22" cy="28" rx="7" ry="9" fill="#18191D" />
-      <ellipse cx="22" cy="28" rx="3.2" ry="4.5" fill="#94A3B8" />
-
-      {/* Cargo Box Left Side */}
-      <polygon
-        points="-46,-10 10,14 10,-26 -46,-50"
-        fill="#F1F0EC"
-        stroke="#D4D2CC"
-        strokeWidth="0.8"
-      />
-      {/* Orange Brand Stripe on Cargo */}
-      <polygon points="-38,-36 -28,-32 -28,-18 -38,-22" fill="#F97316" />
-
-      {/* Cargo Box Top */}
-      <polygon
-        points="-46,-50 10,-26 38,-38 -18,-62"
-        fill="#FFFFFF"
-        stroke="#E2E0DA"
-        strokeWidth="0.8"
-      />
-
-      {/* Cargo Rear/Right */}
-      <polygon
-        points="10,14 38,2 38,-38 10,-26"
-        fill="#DCDAD4"
-        stroke="#C5C2BB"
-        strokeWidth="0.8"
-      />
-
-      {/* Cab Front */}
-      <polygon
-        points="10,14 46,28 54,14 38,-20 10,-26"
-        fill="#F8F7F4"
-        stroke="#D4D2CC"
-        strokeWidth="0.8"
-      />
-      {/* Windshield */}
-      <polygon
-        points="18,-18 40,-12 46,2 20,-4"
-        fill="#1E293B"
-      />
-      {/* Glowing Headlights */}
-      <ellipse cx="45" cy="18" rx="4" ry="2.5" fill="#FFF7ED" />
-      <ellipse cx="32" cy="24" rx="4" ry="2.5" fill="#FDBA74" />
+    <g
+      transform={`translate(${cx}, ${cy}) rotate(${tiltDeg}) scale(${(
+        rx / ry
+      ).toFixed(3)}, 1)`}
+    >
+      <circle cx="0" cy="0" r={ry - 0.5} fill="rgba(15,23,42,0.16)" />
+      <g ref={spokeRef}>
+        {[0, 60, 120, 180, 240, 300].map((deg) => (
+          <line
+            key={deg}
+            x1="0"
+            y1="0"
+            x2={Math.cos((deg * Math.PI) / 180) * (ry - 1.8)}
+            y2={Math.sin((deg * Math.PI) / 180) * (ry - 1.8)}
+            stroke={
+              deg % 120 === 0
+                ? "rgba(241,245,249,0.52)"
+                : "rgba(15,23,42,0.34)"
+            }
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        ))}
+        <circle cx="0" cy="0" r={ry * 0.22} fill="rgba(51,65,85,0.85)" />
+      </g>
     </g>
   );
 }
@@ -144,9 +76,10 @@ function IsometricCourierVan() {
 export function HeroConveyorScene() {
   const prefersReducedMotion = useReducedMotion();
   const pathRef = useRef<SVGPathElement | null>(null);
-  const slatGroupRef = useRef<SVGGElement | null>(null);
-  const itemRefs = useRef<Array<SVGGElement | null>>([]);
-  const pulseRef = useRef<SVGPathElement | null>(null);
+  const parcelRefs = useRef<Array<SVGGElement | null>>([]);
+  const vanRef = useRef<SVGGElement | null>(null);
+  const rearWheelRef = useRef<SVGGElement | null>(null);
+  const frontWheelRef = useRef<SVGGElement | null>(null);
 
   useEffect(() => {
     const pathEl = pathRef.current;
@@ -154,67 +87,80 @@ export function HeroConveyorScene() {
 
     const totalLen = pathEl.getTotalLength();
 
-    const positionItems = (baseShift: number) => {
-      BELT_ITEMS.forEach((item, idx) => {
-        const el = itemRefs.current[idx];
+    const updateFrame = (elapsedMs: number) => {
+      const cycleProgress = (elapsedMs % 18000) / 18000;
+
+      // Grounded 3D parcels moving at unified belt speed from inside hub tunnel
+      PARCEL_SLOTS.forEach((slot, idx) => {
+        const el = parcelRefs.current[idx];
         if (!el) return;
 
-        const t = (item.offset + baseShift) % 1;
-        const dist = t * totalLen;
-        const pt = pathEl.getPointAtLength(dist);
+        const t = (slot.offset + cycleProgress) % 1;
+        const pt = pathEl.getPointAtLength(t * totalLen);
 
-        // Perspective depth scale: slightly smaller inside tunnel, larger in foreground
-        const depthScale = 0.78 + t * 0.34;
+        const perspective = 0.8 + t * 0.28;
+        const finalScale = slot.baseScale * perspective;
 
-        // Smooth fade-in emerging from tunnel mouth and fade-out at bottom-right edge
         let opacity = 1;
-        if (t < 0.08) opacity = t / 0.08;
-        else if (t > 0.93) opacity = Math.max(0, (1 - t) / 0.07);
+        if (t < 0.05) opacity = t / 0.05;
+        else if (t > 0.94) opacity = Math.max(0, (1 - t) / 0.06);
 
         el.setAttribute(
           "transform",
-          `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) scale(${depthScale.toFixed(3)})`
+          `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(
+            1
+          )}) scale(${finalScale.toFixed(3)}) translate(-120, -175)`
         );
         el.setAttribute("opacity", opacity.toFixed(3));
       });
+
+      // Grounded 3D courier van strictly on the straight belt (t >= 0.32 -> never goes off the U-turn curve)
+      if (vanRef.current) {
+        const tVan = (VAN_OFFSET + cycleProgress) % 1;
+        const pt = pathEl.getPointAtLength(tVan * totalLen);
+
+        const vanScale = 0.44 + (tVan - 0.32) * 0.08;
+
+        let vanOpacity = 0;
+        if (tVan < 0.32) {
+          vanOpacity = 0;
+        } else if (tVan < 0.38) {
+          vanOpacity = (tVan - 0.32) / 0.06;
+        } else if (tVan > 0.93) {
+          vanOpacity = Math.max(0, (1 - tVan) / 0.07);
+        } else {
+          vanOpacity = 1;
+        }
+
+        vanRef.current.setAttribute(
+          "transform",
+          `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(
+            1
+          )}) scale(${vanScale.toFixed(3)}) translate(-190, -230)`
+        );
+        vanRef.current.setAttribute("opacity", vanOpacity.toFixed(3));
+
+        // Synchronized wheel rotation
+        const wheelAngle = (elapsedMs * 0.25) % 360;
+        rearWheelRef.current?.setAttribute(
+          "transform",
+          `rotate(${wheelAngle.toFixed(1)})`
+        );
+        frontWheelRef.current?.setAttribute(
+          "transform",
+          `rotate(${wheelAngle.toFixed(1)})`
+        );
+      }
     };
 
-    // Place items immediately on first frame
-    positionItems(0);
-
+    updateFrame(0);
     if (prefersReducedMotion) return;
 
     let rafId = 0;
     let startTime: number | null = null;
-    const CYCLE_MS = 15000; // Smooth 15s full conveyor traversal
-
     const tick = (now: number) => {
       if (startTime === null) startTime = now;
-      const elapsed = now - startTime;
-      const progress = (elapsed % CYCLE_MS) / CYCLE_MS;
-
-      positionItems(progress);
-
-      // Animate belt slats continuously along the track
-      if (slatGroupRef.current) {
-        const slatShift = (elapsed * 0.075) % 44;
-        const dx = slatShift * 0.923;
-        const dy = slatShift * 0.384;
-        slatGroupRef.current.setAttribute(
-          "transform",
-          `translate(${dx.toFixed(2)}, ${dy.toFixed(2)})`
-        );
-      }
-
-      // Subtle traveling light pulse on the outer orange conveyor rail
-      if (pulseRef.current) {
-        const dashOffset = -((elapsed * 0.14) % 900);
-        pulseRef.current.setAttribute(
-          "stroke-dashoffset",
-          dashOffset.toFixed(1)
-        );
-      }
-
+      updateFrame(now - startTime);
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -230,33 +176,25 @@ export function HeroConveyorScene() {
         className="h-full w-full"
       >
         <defs>
-          {/* Clip region covering the conveyor belt lane from tunnel mouth to bottom-right */}
-          <clipPath id="conveyor-belt-clip">
-            <path d="M 622 332 L 732 378 L 656 410 Q 630 422 664 438 L 1360 726 L 1315 760 L 580 452 Q 535 424 576 378 Z" />
+          <filter
+            id="ground-shadow-blur"
+            x="-30%"
+            y="-30%"
+            width="160%"
+            height="160%"
+          >
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+
+          {/* Full open stage clip — hides parcels only inside the real hub tunnel roof (x=606..722) */}
+          <clipPath id="tunnel-arch-stage-clip">
+            <path d="M 520 0 L 606 0 L 606 286 L 642 292 L 718 326 L 724 140 L 1344 140 L 1344 756 L 520 756 Z" />
           </clipPath>
-
-          {/* Clean sunlit road patch covering upper static van body without touching hub text */}
-          <linearGradient id="road-patch-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ECE9E3" />
-            <stop offset="100%" stopColor="#E1DDD6" />
-          </linearGradient>
-
-          <linearGradient id="belt-surface-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#26282E" />
-            <stop offset="50%" stopColor="#1E2025" />
-            <stop offset="100%" stopColor="#17191D" />
-          </linearGradient>
-
-          <linearGradient id="tunnel-glow-fade" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#EA580C" stopOpacity="0.82" />
-            <stop offset="40%" stopColor="#EA580C" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#EA580C" stopOpacity="0" />
-          </linearGradient>
         </defs>
 
-        {/* Base Sunlit 3D Diorama */}
+        {/* Clean Single-Road Sunlit 3D Diorama Base */}
         <image
-          href="/images/hero-courier-hub.jpg"
+          href="/images/hero-courier-hub-empty.jpg"
           x="0"
           y="0"
           width="1344"
@@ -264,97 +202,69 @@ export function HeroConveyorScene() {
           preserveAspectRatio="none"
         />
 
-        {/* Subtle road surface blend over static van roof area */}
-        <path
-          d="M 782 444 L 845 398 L 938 434 L 972 486 L 912 522 Z"
-          fill="url(#road-patch-grad)"
-          opacity="0.96"
-        />
+        {/* Hidden Reference Belt Path */}
+        <path ref={pathRef} d={BELT_CENTERLINE_D} fill="none" stroke="none" />
 
-        {/* Animated 3D Conveyor Belt Surface & Moving Slats */}
-        <g clipPath="url(#conveyor-belt-clip)">
-          <rect
-            x="520"
-            y="320"
-            width="860"
-            height="460"
-            fill="url(#belt-surface-grad)"
-          />
-
-          {/* Moving perpendicular 3D conveyor slats */}
-          <g ref={slatGroupRef} opacity="0.55">
-            {Array.from({ length: 28 }).map((_, i) => {
-              const step = i - 3;
-              const x1 = 560 + step * 34;
-              const y1 = 365 + step * 14.2;
-              return (
-                <line
-                  key={i}
-                  x1={x1}
-                  y1={y1}
-                  x2={x1 + 58}
-                  y2={y1 - 24}
-                  stroke="#3A3D46"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-              );
-            })}
-          </g>
-
-          {/* Warm tunnel mouth bounce light onto the belt */}
-          <polygon
-            points="610,330 740,382 695,425 570,378"
-            fill="url(#tunnel-glow-fade)"
-          />
+        {/* Synchronized Parcels Emerging From Tunnel */}
+        <g clipPath="url(#tunnel-arch-stage-clip)">
+          {PARCEL_SLOTS.map((slot, idx) => (
+            <g
+              key={slot.id}
+              ref={(el) => {
+                parcelRefs.current[idx] = el;
+              }}
+            >
+              <polygon
+                points="118,236 226,178 122,126 14,182"
+                fill="rgba(8,10,14,0.52)"
+                filter="url(#ground-shadow-blur)"
+              />
+              <image
+                href="/images/parcel-3d.png"
+                x="0"
+                y="0"
+                width="240"
+                height="233"
+              />
+            </g>
+          ))}
         </g>
 
-        {/* Glowing Orange Outer Rail + Traveling Pulse */}
-        <path
-          d="M 564 388 Q 554 422 606 446 L 1300 748"
-          fill="none"
-          stroke="#F97316"
-          strokeWidth="4"
-          strokeOpacity="0.45"
-          strokeLinecap="round"
-        />
-        <path
-          ref={pulseRef}
-          d="M 564 388 Q 554 422 606 446 L 1300 748"
-          fill="none"
-          stroke="#FDBA74"
-          strokeWidth="3.5"
-          strokeDasharray="110 790"
-          strokeLinecap="round"
-          opacity="0.85"
-        />
-
-        {/* Hidden reference path for getPointAtLength */}
-        <path ref={pathRef} d={CONVEYOR_PATH_D} fill="none" stroke="none" />
-
-        {/* 3D Moving Parcels & Courier Van */}
-        {BELT_ITEMS.map((item, idx) => (
-          <g
-            key={item.id}
-            ref={(el) => {
-              itemRefs.current[idx] = el;
+        {/* Grounded 3D Courier Van Strictly Inside Straight Belt Lane */}
+        <g ref={vanRef}>
+          <polygon
+            points="26,204 228,304 338,248 136,148"
+            fill="rgba(8,10,14,0.54)"
+            filter="url(#ground-shadow-blur)"
+          />
+          <image
+            href="/images/van-3d.png"
+            x="0"
+            y="0"
+            width="360"
+            height="300"
+          />
+          <AlloySpokes
+            cx={43.5}
+            cy={183.5}
+            rx={10}
+            ry={13}
+            tiltDeg={-22}
+            spokeRef={(el) => {
+              rearWheelRef.current = el;
             }}
-          >
-            {item.kind === "van" ? (
-              <IsometricCourierVan />
-            ) : (
-              <IsometricParcel
-                variant={
-                  item.kind === "parcel-lg"
-                    ? "lg"
-                    : item.kind === "parcel-md"
-                    ? "md"
-                    : "sm"
-                }
-              />
-            )}
-          </g>
-        ))}
+          />
+          <AlloySpokes
+            cx={219.5}
+            cy={271}
+            rx={10}
+            ry={13}
+            tiltDeg={-22}
+            spokeRef={(el) => {
+              frontWheelRef.current = el;
+            }}
+          />
+        </g>
       </svg>
 
       {/* Mobile/tablet readability scrim only; desktop stays crisp and sunlit */}
