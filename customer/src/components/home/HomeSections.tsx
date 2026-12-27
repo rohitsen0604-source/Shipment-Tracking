@@ -24,6 +24,7 @@ import {
 } from "@/components/providers/CmsProvider";
 import { useCustomerCompany } from "@/components/providers/CompanyProvider";
 import { Card } from "@/components/ui/Card";
+import { buildWhatsAppUrl, WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 
 export function ServicesSection() {
@@ -647,29 +648,41 @@ export function ContactSection() {
                   </p>
                 ) : null}
 
-                <div
-                  className={
-                    company.supportPhone && company.supportEmail
-                      ? "grid gap-3 pt-2 sm:grid-cols-2"
-                      : "flex justify-center pt-2"
-                  }
-                >
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   {company.supportPhone ? (
                     <a
                       href={`tel:${company.supportPhone.replace(/[^+\d]/g, "")}`}
-                      className="inline-flex h-12 min-w-[240px] items-center justify-center gap-2 rounded-2xl bg-[#151619] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#27292F]"
+                      className="inline-flex h-12 min-w-[200px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#151619] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#27292F]"
                     >
                       <Phone className="h-4 w-4 text-accent" />
                       Call Dispatch Desk
                     </a>
                   ) : null}
 
+                  {(() => {
+                    const waUrl = buildWhatsAppUrl(
+                      company.supportPhone,
+                      company.companyName
+                    );
+                    return waUrl ? (
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-12 min-w-[200px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(37,211,102,0.28)] transition-colors hover:bg-[#1EBE5B]"
+                      >
+                        <WhatsAppIcon className="h-4 w-4" />
+                        Chat on WhatsApp
+                      </a>
+                    ) : null;
+                  })()}
+
                   {company.supportEmail ? (
                     <a
                       href={`mailto:${company.supportEmail}?subject=${encodeURIComponent(
                         `${company.companyName || "Courier"} Shipment Support Inquiry`
                       )}`}
-                      className="inline-flex h-12 min-w-[240px] items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+                      className="inline-flex h-12 min-w-[200px] flex-1 items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
                     >
                       <Mail className="h-4 w-4" />
                       Email Support Team

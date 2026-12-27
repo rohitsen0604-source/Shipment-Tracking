@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { buildWhatsAppUrl, WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useWebsiteCms } from "@/components/providers/CmsProvider";
 import { useCustomerCompany } from "@/components/providers/CompanyProvider";
 import { cn } from "@/lib/utils";
@@ -68,6 +69,11 @@ export function CustomerLayout({
       (s.url.startsWith("https://") || s.url.startsWith("http://"))
   );
 
+  const whatsappUrl = buildWhatsAppUrl(
+    company.supportPhone,
+    company.companyName
+  );
+
   return (
     <div className="relative flex min-h-screen flex-col bg-[#F7F5F2] text-charcoal">
       {/* Floating White Pill Navigation Bar */}
@@ -85,7 +91,7 @@ export function CustomerLayout({
               : "border-black/[0.04] shadow-[0_8px_32px_rgba(20,21,24,0.06)]"
           )}
         >
-          <BrandLogo variant="light" size="md" appearance="wordmark-dot" href="/" />
+          <BrandLogo variant="light" size="md" appearance="wordmark-dot" showTagline href="/" />
 
           <nav
             aria-label="Primary navigation"
@@ -235,6 +241,7 @@ export function CustomerLayout({
                 variant="light"
                 size="md"
                 appearance="wordmark-dot"
+                showTagline
                 href="/"
               />
               {!company.isLoaded ? (
@@ -319,6 +326,19 @@ export function CustomerLayout({
                     {company.supportPhone ? (
                       <p>{company.supportPhone}</p>
                     ) : null}
+                    {whatsappUrl ? (
+                      <div className="pt-1">
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366]/10 px-2.5 py-1 text-xs font-semibold text-[#128C7E] transition-colors hover:bg-[#25D366]/20"
+                        >
+                          <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
+                          Chat on WhatsApp
+                        </a>
+                      </div>
+                    ) : null}
                     {company.businessHours ? (
                       <p className="text-xs text-zinc-500">
                         {company.businessHours}
@@ -368,6 +388,19 @@ export function CustomerLayout({
           </div>
         </div>
       </footer>
+
+      {whatsappUrl ? (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          title="Chat on WhatsApp"
+          className="fixed right-5 bottom-5 z-40 inline-flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_28px_rgba(37,211,102,0.38)] transition-transform duration-200 hover:scale-105 hover:bg-[#1EBE5B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 sm:right-6 sm:bottom-6"
+        >
+          <WhatsAppIcon className="h-6 w-6" />
+        </a>
+      ) : null}
     </div>
   );
 }

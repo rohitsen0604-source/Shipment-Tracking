@@ -18,23 +18,23 @@ const SIZE_MAP = {
   sm: {
     box: "h-8 w-8 rounded-lg",
     icon: "h-4 w-4",
-    title: "text-sm",
+    title: "text-[13px]",
     wordmark: "text-lg",
-    tagline: "text-[11px]",
+    tagline: "text-[10px]",
   },
   md: {
     box: "h-9 w-9 rounded-lg",
     icon: "h-5 w-5",
-    title: "text-base",
+    title: "text-[15px]",
     wordmark: "text-[22px]",
-    tagline: "text-xs",
+    tagline: "text-[10.5px]",
   },
   lg: {
     box: "h-11 w-11 rounded-xl",
     icon: "h-6 w-6",
     title: "text-lg",
     wordmark: "text-2xl",
-    tagline: "text-xs",
+    tagline: "text-[11.5px]",
   },
 } as const;
 
@@ -149,22 +149,22 @@ export function BrandLogo({
         <span className="flex flex-col leading-tight">
           <span
             className={cn(
-              "font-semibold tracking-tight",
+              "whitespace-nowrap font-extrabold uppercase tracking-[0.03em]",
               styles.title,
-              isDarkSurface ? "text-white" : "text-charcoal"
+              isDarkSurface ? "text-white" : "text-[#054B81]"
             )}
           >
             {displayName}
           </span>
-          {showTagline && tagline ? (
+          {showTagline ? (
             <span
               className={cn(
-                "font-normal",
+                "whitespace-nowrap font-semibold tracking-tight",
                 styles.tagline,
-                isDarkSurface ? "text-zinc-400" : "text-zinc-500"
+                isDarkSurface ? "text-zinc-300" : "text-charcoal/90"
               )}
             >
-              {tagline}
+              {tagline || "Domestic & International Courier Service"}
             </span>
           ) : null}
         </span>

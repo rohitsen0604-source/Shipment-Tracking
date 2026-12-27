@@ -86,9 +86,9 @@ export function BrandLogo({
       <span className="flex flex-col leading-tight">
         <span
           className={cn(
-            "font-semibold tracking-tight",
+            "font-extrabold uppercase tracking-[0.03em]",
             styles.title,
-            isDark ? "text-white" : "text-charcoal"
+            isDark ? "text-white" : "text-[#054B81]"
           )}
         >
           {company.companyName}
@@ -96,9 +96,9 @@ export function BrandLogo({
         {showTagline && company.tagline ? (
           <span
             className={cn(
-              "font-normal",
+              "font-semibold tracking-tight",
               styles.tagline,
-              isDark ? "text-zinc-400" : "text-zinc-500"
+              isDark ? "text-zinc-300" : "text-charcoal/90"
             )}
           >
             {company.tagline}
