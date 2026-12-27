@@ -3,6 +3,7 @@
 import type { FormEvent, RefObject } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Package } from "lucide-react";
+import { HeroConveyorScene } from "@/components/home/HeroConveyorScene";
 import { useWebsiteCms } from "@/components/providers/CmsProvider";
 
 export interface HeroSectionProps {
@@ -30,17 +31,8 @@ export function HeroSection({
       id="track-section"
       className="relative flex min-h-[640px] items-center overflow-hidden bg-[#F7F5F2] pb-16 pt-28 sm:min-h-[700px] sm:pb-20 sm:pt-32 lg:min-h-[760px]"
     >
-      {/* Full-Bleed Sunlit 3D Courier Diorama Background */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-courier-hub.jpg"
-          alt=""
-          className="h-full w-full object-cover object-[72%_center] lg:object-center"
-        />
-        {/* Mobile/tablet subtle readability scrim only; desktop stays crisp and sunlit like reference */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F7F5F2]/90 via-[#F7F5F2]/75 to-transparent lg:hidden" />
-      </div>
+      {/* Full-Bleed Sunlit 3D Courier Diorama Background with Moving Conveyor */}
+      <HeroConveyorScene />
 
       {/* Hero Foreground Content */}
       <div className="relative z-10 mx-auto w-full max-w-[1140px] px-4 sm:px-6 lg:px-8">
