@@ -167,14 +167,9 @@ export function HowItWorksSection() {
                   >
                     <Card className="mx-auto flex min-h-[260px] flex-col justify-between rounded-3xl border-black/[0.06] bg-white p-8 shadow-[0_18px_48px_rgba(20,21,24,0.06)] sm:min-h-[290px] sm:p-11">
                       <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                          <span className="tabular-nums font-mono text-4xl font-extrabold tracking-tight text-accent sm:text-5xl">
-                            {activeStep.step}
-                          </span>
-                          <span className="rounded-full bg-[#FAF9F7] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 border border-black/[0.05]">
-                            Step {safeIndex + 1} of {count}
-                          </span>
-                        </div>
+                        <span className="tabular-nums font-mono text-4xl font-extrabold tracking-tight text-accent sm:text-5xl">
+                          {activeStep.step}
+                        </span>
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                           <ActiveIcon className="h-7 w-7" />
                         </div>
