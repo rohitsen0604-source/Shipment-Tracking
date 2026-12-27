@@ -42,7 +42,7 @@ export function ShipmentTimeline({ events }: ShipmentTimelineProps) {
             <div
               className={`space-y-2.5 rounded-2xl border p-4 ${
                 isLatest
-                  ? "border-orange-200 bg-accent-soft/40"
+                  ? "border-[#00A0E3]/25 bg-accent-soft/40"
                   : "border-border-subtle bg-canvas"
               }`}
             >

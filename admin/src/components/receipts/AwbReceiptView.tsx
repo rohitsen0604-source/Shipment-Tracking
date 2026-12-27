@@ -177,7 +177,7 @@ export function AwbReceiptView({
                 <p className="truncate text-xs font-bold leading-tight">
                   {company.companyName}
                 </p>
-                <p className="text-[9px] font-bold uppercase tracking-wider text-orange-300">
+                <p className="text-[9px] font-bold uppercase tracking-wider text-sky-300">
                   Shipping Label
                 </p>
               </div>
@@ -217,7 +217,7 @@ export function AwbReceiptView({
 
           {/* Deliver To */}
           <div className="mt-2.5 border-b border-zinc-200 pb-2.5">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-orange-700">
+            <p className="text-[9px] font-bold uppercase tracking-wider text-[#0279B6]">
               Deliver To (Receiver)
             </p>
             <p className="mt-0.5 text-sm font-bold text-zinc-900">
@@ -311,7 +311,7 @@ export function AwbReceiptView({
                   {company.companyName}
                 </h2>
                 {company.tagline ? (
-                  <p className="text-xs font-medium text-orange-300">
+                  <p className="text-xs font-medium text-sky-300">
                     {company.tagline}
                   </p>
                 ) : null}
@@ -329,7 +329,7 @@ export function AwbReceiptView({
             </div>
 
             <div className="text-right">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-orange-400">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-sky-400">
                 Air Waybill / Consignment Receipt
               </p>
               <p className="mt-1 font-mono text-lg font-bold">
@@ -338,7 +338,7 @@ export function AwbReceiptView({
               <p className="mt-1 text-xs text-zinc-300">
                 Booked: {shipment.bookingDateIst}
               </p>
-              <p className="mt-0.5 text-xs font-semibold text-orange-200">
+              <p className="mt-0.5 text-xs font-semibold text-sky-200">
                 Service: {shipment.shipmentType} &bull; {shipment.statusLabel}
               </p>
             </div>
@@ -380,9 +380,9 @@ export function AwbReceiptView({
           </div>
 
           {/* Origin / Destination / Expected Delivery Strip */}
-          <div className="mt-4 grid grid-cols-3 gap-4 rounded-xl border border-orange-200 bg-orange-50/60 px-4 py-3 print:rounded-none print:border-zinc-400 print:bg-zinc-50">
+          <div className="mt-4 grid grid-cols-3 gap-4 rounded-xl border border-[#00A0E3]/25 bg-sky-50/60 px-4 py-3 print:rounded-none print:border-zinc-400 print:bg-zinc-50">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-orange-800 print:text-zinc-600">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#0279B6] print:text-zinc-600">
                 Origin
               </p>
               <p className="mt-0.5 text-sm font-bold text-zinc-900">
@@ -390,7 +390,7 @@ export function AwbReceiptView({
               </p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-orange-800 print:text-zinc-600">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#0279B6] print:text-zinc-600">
                 Destination
               </p>
               <p className="mt-0.5 text-sm font-bold text-zinc-900">
@@ -398,7 +398,7 @@ export function AwbReceiptView({
               </p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-orange-800 print:text-zinc-600">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#0279B6] print:text-zinc-600">
                 Expected Delivery
               </p>
               <p className="mt-0.5 text-sm font-bold text-zinc-900">

@@ -51,7 +51,7 @@ export function HeroSection({
             <br />
             {content.heroTitleLine2}
             <br />
-            <span className="text-[#F97316]">{content.heroTitleAccent}</span>
+            <span className="text-[#00A0E3]">{content.heroTitleAccent}</span>
           </h1>
 
           <p className="mt-4 max-w-[330px] text-[13.5px] leading-[1.6] text-zinc-600">
@@ -63,7 +63,7 @@ export function HeroSection({
             <div className="flex h-[52px] items-center gap-2.5 rounded-full border border-black/[0.04] bg-white p-1.5 pl-3.5 shadow-[0_14px_38px_rgba(20,21,24,0.08)]">
               <span
                 aria-hidden="true"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[#F97316]"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E6F6FD] text-[#00A0E3]"
               >
                 <Package className="h-4 w-4" />
               </span>
@@ -88,7 +88,7 @@ export function HeroSection({
                 disabled={isLoading}
                 aria-label="Track Shipment"
                 title="Track Shipment"
-                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F97316] text-white shadow-[0_6px_16px_rgba(249,115,22,0.34)] transition-colors duration-150 hover:bg-[#EA580C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#00A0E3] text-white shadow-[0_6px_16px_rgba(0,160,227,0.34)] transition-colors duration-150 hover:bg-[#0279B6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A0E3] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>

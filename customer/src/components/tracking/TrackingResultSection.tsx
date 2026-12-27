@@ -326,7 +326,7 @@ export function TrackingResultSection({
                       <div
                         className={`flex flex-col gap-2 rounded-2xl border p-4 sm:flex-row sm:items-start sm:justify-between ${
                           isLatest
-                            ? "border-orange-200 bg-accent-soft/45"
+                            ? "border-[#00A0E3]/25 bg-accent-soft/45"
                             : "border-zinc-200/80 bg-[#FAF9F7]"
                         }`}
                       >

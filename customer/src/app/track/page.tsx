@@ -163,7 +163,7 @@ export default function TrackPage() {
                   <button
                     type="submit"
                     disabled={isSearching}
-                    className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(234,88,12,0.28)] transition-colors hover:bg-accent-hover disabled:opacity-60"
+                    className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,160,227,0.28)] transition-colors hover:bg-accent-hover disabled:opacity-60"
                   >
                     <Package className="h-4 w-4" />
                     Track Shipment

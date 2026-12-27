@@ -237,7 +237,7 @@ export function FaqsManager({ faqs, onChanged }: FaqsManagerProps) {
       {formOpen ? (
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="mt-5 space-y-4 rounded-2xl border border-orange-200 bg-accent-soft/30 p-5"
+          className="mt-5 space-y-4 rounded-2xl border border-[#00A0E3]/25 bg-accent-soft/30 p-5"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-charcoal">
@@ -354,7 +354,7 @@ export function FaqsManager({ faqs, onChanged }: FaqsManagerProps) {
           >
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent border border-orange-200">
+                <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent border border-[#00A0E3]/25">
                   {faq.category}
                 </span>
                 <span

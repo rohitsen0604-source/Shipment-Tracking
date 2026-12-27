@@ -34,7 +34,7 @@ const STATUS_BADGE: Record<
 > = {
   NEW: {
     label: "New",
-    classes: "bg-orange-50 text-orange-700 border-orange-200",
+    classes: "bg-sky-50 text-[#0279B6] border-sky-200",
   },
   IN_REVIEW: {
     label: "In Review",

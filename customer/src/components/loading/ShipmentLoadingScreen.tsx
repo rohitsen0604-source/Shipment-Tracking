@@ -43,7 +43,7 @@ export function ShipmentLoadingScreen({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden"
           >
-            <div className="absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/[0.06] blur-3xl" />
+            <div className="absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#00A0E3]/[0.07] blur-3xl" />
           </div>
 
           <motion.div
@@ -106,7 +106,7 @@ export function ShipmentLoadingScreen({
                     {/* Animated dashed route progress */}
                     <motion.path
                       d="M28 68 H292"
-                      stroke="#EA580C"
+                      stroke="#00A0E3"
                       strokeWidth="3"
                       strokeLinecap="round"
                       strokeDasharray="8 8"
@@ -141,7 +141,7 @@ export function ShipmentLoadingScreen({
                       cx="292"
                       cy="68"
                       r="11"
-                      fill="#EA580C"
+                      fill="#00A0E3"
                       initial={{ opacity: 0.15, scale: 0.85 }}
                       animate={
                         prefersReducedMotion
@@ -163,10 +163,10 @@ export function ShipmentLoadingScreen({
                       cy="68"
                       r="7"
                       fill="#FFFFFF"
-                      stroke="#EA580C"
+                      stroke="#00A0E3"
                       strokeWidth="2.5"
                     />
-                    <circle cx="292" cy="68" r="2.5" fill="#EA580C" />
+                    <circle cx="292" cy="68" r="2.5" fill="#00A0E3" />
 
                     {/* Animated Courier Vehicle & Parcel Group */}
                     <motion.g
@@ -207,7 +207,7 @@ export function ShipmentLoadingScreen({
                         width="16"
                         height="4"
                         rx="2"
-                        fill="#EA580C"
+                        fill="#00A0E3"
                       />
                       {/* Wheels */}
                       <circle cx="77" cy="59" r="5.5" fill="#FFFFFF" stroke="#151619" strokeWidth="3" />
@@ -229,12 +229,12 @@ export function ShipmentLoadingScreen({
                           height="14"
                           rx="3"
                           fill="#FFFFFF"
-                          stroke="#EA580C"
+                          stroke="#00A0E3"
                           strokeWidth="1.75"
                         />
                         <path
                           d="M44 43 H58 M51 37 V43"
-                          stroke="#EA580C"
+                          stroke="#00A0E3"
                           strokeWidth="1.4"
                         />
                       </motion.g>

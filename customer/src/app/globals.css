@@ -9,9 +9,9 @@
   --color-surface-muted: #F4F4F5;
   --color-charcoal: #141518;
   --color-charcoal-soft: #1F2126;
-  --color-accent: #EA580C;
-  --color-accent-hover: #C2410C;
-  --color-accent-soft: #FFF7ED;
+  --color-accent: #00A0E3;
+  --color-accent-hover: #0279B6;
+  --color-accent-soft: #E6F6FD;
   --color-border-subtle: #E4E4E7;
   --color-border-strong: #D4D4D8;
 }
@@ -33,7 +33,7 @@
   }
 
   ::selection {
-    background-color: #FFEDD5;
+    background-color: #BAE6FD;
     color: #141518;
   }
 }

@@ -622,7 +622,7 @@ export default function DedicatedUpdateStatusPage({
                           Expected Delivery Date (Optional)
                         </label>
                         {isDateRevised ? (
-                          <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-800">
+                          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-[#0279B6]">
                             Date Revised
                           </span>
                         ) : null}

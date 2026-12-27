@@ -430,7 +430,7 @@ export default function ShipmentDetailsPage({
 
             {/* Inline Edit Panel */}
             {isEditing ? (
-              <Card className="border-orange-200 bg-accent-soft/25 print:hidden">
+              <Card className="border-[#00A0E3]/25 bg-accent-soft/25 print:hidden">
                 <div className="mb-4 flex items-center justify-between border-b border-border-subtle pb-3">
                   <h3 className="text-sm font-bold text-charcoal">
                     Edit Permitted Shipment Details

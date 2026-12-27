@@ -336,7 +336,7 @@ export const generateShipmentReceiptPdf = async (
         // Deliver To Box (Prominent)
         y += 6;
         doc
-          .fillColor("#EA580C")
+          .fillColor("#00A0E3")
           .font("Helvetica-Bold")
           .fontSize(7.5)
           .text("DELIVER TO (RECEIVER)", m + 10, y);
@@ -568,7 +568,7 @@ export const generateShipmentReceiptPdf = async (
       // Right Title Badge inside Header
       const rightX = m + contentW - 195;
       doc
-        .fillColor("#EA580C")
+        .fillColor("#00A0E3")
         .font("Helvetica-Bold")
         .fontSize(8)
         .text("AIR WAYBILL / CONSIGNMENT RECEIPT", rightX, m + 14, {

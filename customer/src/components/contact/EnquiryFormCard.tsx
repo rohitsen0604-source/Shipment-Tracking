@@ -243,7 +243,7 @@ export function EnquiryFormCard({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(234,88,12,0.28)] transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,160,227,0.28)] transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Send className="h-4 w-4" />
           {isSubmitting ? "Submitting Enquiry..." : "Submit Enquiry"}

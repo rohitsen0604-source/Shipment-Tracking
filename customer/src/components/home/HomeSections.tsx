@@ -629,7 +629,7 @@ export function ContactSection() {
             <Card className="flex h-full flex-col justify-between rounded-3xl border-black/[0.06] bg-white p-7 shadow-[0_16px_42px_rgba(20,21,24,0.05)] sm:p-9">
               <div className="space-y-5">
                 {content.contactCardBadge ? (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#00A0E3]/25 bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
                     <Headphones className="h-3.5 w-3.5" />
                     {content.contactCardBadge}
                   </div>

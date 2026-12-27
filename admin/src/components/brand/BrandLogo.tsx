@@ -79,7 +79,7 @@ export function BrandLogo({
               strokeLinejoin="round"
               opacity="0.55"
             />
-            <circle cx="12" cy="12" r="2.2" fill="#EA580C" />
+            <circle cx="12" cy="12" r="2.2" fill="#00A0E3" />
           </svg>
         </span>
       )}

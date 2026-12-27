@@ -61,7 +61,7 @@ export function ServicesCoverflow({ services }: ServicesCoverflowProps) {
       {/* Subtle warm sunlit ambient glow behind center card */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-200/35 blur-[95px] sm:h-[420px] sm:w-[420px]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-200/40 blur-[95px] sm:h-[420px] sm:w-[420px]"
       />
 
       {/* 3D Perspective Stage */}
@@ -125,7 +125,7 @@ export function ServicesCoverflow({ services }: ServicesCoverflowProps) {
               <div
                 className={`overflow-hidden rounded-3xl border transition-shadow duration-300 ${
                   isCenter
-                    ? "border-[#F97316]/50 bg-white shadow-[0_24px_60px_rgba(20,21,24,0.12)]"
+                    ? "border-[#00A0E3]/45 bg-white shadow-[0_24px_60px_rgba(20,21,24,0.12)]"
                     : "border-black/[0.07] bg-[#FAF9F7] shadow-[0_14px_34px_rgba(20,21,24,0.06)]"
                 }`}
               >

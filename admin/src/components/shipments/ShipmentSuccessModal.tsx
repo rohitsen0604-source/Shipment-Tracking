@@ -124,7 +124,7 @@ export function ShipmentSuccessModal({
           </div>
 
           {/* Generated Tracking Number Card */}
-          <div className="mt-6 rounded-2xl border border-orange-200 bg-accent-soft/60 p-4 text-center">
+          <div className="mt-6 rounded-2xl border border-[#00A0E3]/25 bg-accent-soft/60 p-4 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
               Generated Tracking Number
             </p>

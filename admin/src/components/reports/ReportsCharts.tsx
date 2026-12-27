@@ -30,7 +30,7 @@ const STATUS_HEX: Record<ShipmentStatus, string> = {
   PICKED_UP: "#4F46E5",
   IN_TRANSIT: "#0284C7",
   ARRIVED_AT_HUB: "#7C3AED",
-  OUT_FOR_DELIVERY: "#EA580C",
+  OUT_FOR_DELIVERY: "#00A0E3",
   DELIVERED: "#059669",
   DELIVERY_FAILED: "#DC2626",
   RETURNED: "#D97706",
@@ -165,7 +165,7 @@ export function ReportsCharts({
                   type="monotone"
                   dataKey="totalShipments"
                   name="Booked Shipments"
-                  stroke="#EA580C"
+                  stroke="#00A0E3"
                   fill="#FFEDD5"
                   strokeWidth={2}
                 />
@@ -325,7 +325,7 @@ export function ReportsCharts({
                   <Bar
                     dataKey="Events"
                     name="Tracking History Events"
-                    fill="#EA580C"
+                    fill="#00A0E3"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={36}
                   />

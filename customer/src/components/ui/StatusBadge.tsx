@@ -21,7 +21,7 @@ const STATUS_STYLES: Record<ShipmentStatus, string> = {
   PICKED_UP: "border-indigo-200 bg-indigo-50 text-indigo-800",
   IN_TRANSIT: "border-sky-200 bg-sky-50 text-sky-800",
   ARRIVED_AT_HUB: "border-purple-200 bg-purple-50 text-purple-800",
-  OUT_FOR_DELIVERY: "border-orange-300 bg-orange-50 text-orange-800",
+  OUT_FOR_DELIVERY: "border-sky-300 bg-sky-50 text-sky-900",
   DELIVERED: "border-emerald-200 bg-emerald-50 text-emerald-800",
   DELIVERY_FAILED: "border-red-200 bg-red-50 text-red-700",
   RETURNED: "border-amber-300 bg-amber-50 text-amber-800",

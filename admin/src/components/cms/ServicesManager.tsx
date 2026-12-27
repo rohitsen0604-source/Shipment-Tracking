@@ -298,7 +298,7 @@ export function ServicesManager({ services, onChanged }: ServicesManagerProps) {
       {formOpen ? (
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="mt-5 space-y-4 rounded-2xl border border-orange-200 bg-accent-soft/30 p-5"
+          className="mt-5 space-y-4 rounded-2xl border border-[#00A0E3]/25 bg-accent-soft/30 p-5"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-charcoal">
