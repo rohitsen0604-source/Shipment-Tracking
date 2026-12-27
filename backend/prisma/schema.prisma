@@ -152,3 +152,97 @@ model CompanySettings {
 
   @@map("company_settings")
 }
+
+model WebsiteContent {
+  id                    String   @id @default("default")
+  heroEyebrow           String   @default("Delivering a brighter tomorrow")
+  heroTitleLine1        String   @default("Send")
+  heroTitleLine2        String   @default("Anything.")
+  heroTitleAccent       String   @default("Anywhere.")
+  heroDescription       String   @default("Fast, reliable, and affordable delivery for individuals and businesses. From your doorstep to anywhere in the country.")
+  heroSearchPlaceholder String   @default("Enter tracking number")
+  heroStats             Json
+
+  servicesEyebrow       String   @default("Our Services")
+  servicesTitle         String   @default("Courier solutions engineered for every parcel.")
+  servicesDescription   String   @default("Whether sending a single priority envelope or coordinating daily commercial dispatches, every consignment moves with full visibility.")
+
+  howItWorksEyebrow     String   @default("How It Works")
+  howItWorksTitle       String   @default("From booking to verified delivery in four simple steps.")
+  howItWorksSubtitle    String   @default("Transparent milestone tracking designed without registration friction.")
+  howItWorksSteps       Json
+
+  whyChooseEyebrow      String   @default("Why Choose Us")
+  whyChooseTitle        String   @default("Built on precision, speed, and honest updates.")
+  whyChooseDescription  String   @default("We remove guesswork from parcel delivery. Every checkpoint is logged by our dispatch team with location, date, time, and clear status context.")
+  whyChooseCtaLabel     String   @default("Track a Consignment")
+  whyChooseItems        Json
+
+  trackPageEyebrow      String   @default("Live Consignment Lookup")
+  trackPageTitle        String   @default("Track Your Shipment")
+  trackPageDescription  String   @default("Enter your tracking number to check current delivery progress, expected arrival, and full milestone history.")
+  trackInputPlaceholder String   @default("Enter tracking number")
+  trackInstructions     Json
+
+  servicesPageEyebrow   String   @default("Courier & Logistics Services")
+  servicesPageTitle     String   @default("Shipping solutions tailored for every consignment.")
+  servicesPageDescription String @default("Structured domestic courier, express priority, business logistics, and standard parcel transportation with complete milestone transparency.")
+  servicesCtaTitle      String   @default("Already have a tracking number?")
+  servicesCtaDescription String  @default("Check live status and checkpoint history in seconds—no sign-up needed.")
+
+  aboutEyebrow          String   @default("About Us")
+  aboutTitle            String   @default("Delivering clarity, speed, and accountability on every route.")
+  aboutMissionBody      String   @default("We combine hands-on dispatch supervision with straightforward parcel tracking so senders and recipients always know where their shipment stands.")
+  aboutPillars          Json
+  aboutCtaTitle         String   @default("Check your shipment progress in seconds.")
+  aboutCtaButtonText    String   @default("Track a Parcel")
+
+  supportPageEyebrow    String   @default("Customer Support Center")
+  supportPageTitle      String   @default("How can our team assist you today?")
+  supportPageDescription String  @default("Find instant answers on parcel tracking statuses, delivery timelines, or connect directly with our operations support desk.")
+  supportStatusGuide    Json
+
+  contactPageEyebrow    String   @default("Contact Us")
+  contactPageTitle      String   @default("Get in touch with our support team.")
+  contactPageDescription String  @default("Our operations and customer care desk is ready to help with consignment updates, delivery instructions, or business shipping inquiries.")
+  contactSectionEyebrow String   @default("Customer Support")
+  contactSectionTitle   String   @default("Questions about a shipment?")
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@map("website_content")
+}
+
+model CourierService {
+  id               String   @id @default(cuid())
+  title            String
+  slug             String   @unique
+  badge            String
+  shortDescription String
+  fullDescription  String
+  highlights       Json
+  estimatedTransit String?
+  icon             String   @default("truck")
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@map("courier_services")
+}
+
+model WebsiteFaq {
+  id        String   @id @default(cuid())
+  category  String   @default("support")
+  question  String
+  answer    String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category, isActive, sortOrder])
+  @@map("website_faqs")
+}

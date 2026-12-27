@@ -7,6 +7,7 @@ import {
   BarChart3,
   ChevronsLeft,
   ChevronsRight,
+  Globe,
   History,
   LayoutDashboard,
   LogOut,
@@ -30,6 +31,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: "Update Status", href: "/shipments/update-status", icon: History },
   { label: "Tracking History", href: "/tracking-history", icon: History },
   { label: "Reports", href: "/reports", icon: BarChart3 },
+  { label: "Website CMS", href: "/website-cms", icon: Globe },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 

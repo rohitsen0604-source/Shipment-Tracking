@@ -3,6 +3,7 @@
 import type { FormEvent, RefObject } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Package } from "lucide-react";
+import { useWebsiteCms } from "@/components/providers/CmsProvider";
 
 export interface HeroSectionProps {
   trackingInput: string;
@@ -13,12 +14,6 @@ export interface HeroSectionProps {
   inputRef: RefObject<HTMLInputElement | null>;
 }
 
-const STATS = [
-  { value: "1M+", label: "Packages Delivered" },
-  { value: "99%", label: "On-Time Delivery" },
-  { value: "24/7", label: "Customer Support" },
-];
-
 export function HeroSection({
   trackingInput,
   onTrackingInputChange,
@@ -27,6 +22,9 @@ export function HeroSection({
   isLoading,
   inputRef,
 }: HeroSectionProps) {
+  const { content } = useWebsiteCms();
+  const stats = content.heroStats ?? [];
+
   return (
     <section
       id="track-section"
@@ -53,20 +51,19 @@ export function HeroSection({
           className="max-w-[440px]"
         >
           <p className="text-[10.5px] font-medium uppercase tracking-[0.22em] text-zinc-500">
-            Delivering a brighter tomorrow
+            {content.heroEyebrow}
           </p>
 
           <h1 className="mt-3.5 text-[46px] font-extrabold leading-[1.01] tracking-[-0.035em] text-[#151619] sm:text-[56px] lg:text-[62px]">
-            Send
+            {content.heroTitleLine1}
             <br />
-            Anything.
+            {content.heroTitleLine2}
             <br />
-            <span className="text-[#F97316]">Anywhere.</span>
+            <span className="text-[#F97316]">{content.heroTitleAccent}</span>
           </h1>
 
           <p className="mt-4 max-w-[330px] text-[13.5px] leading-[1.6] text-zinc-600">
-            Fast, reliable, and affordable delivery for individuals and
-            businesses. From your doorstep to anywhere in the country.
+            {content.heroDescription}
           </p>
 
           {/* Reference-Matched Floating White Pill Search Bar */}
@@ -88,7 +85,7 @@ export function HeroSection({
                 type="text"
                 value={trackingInput}
                 onChange={(e) => onTrackingInputChange(e.target.value)}
-                placeholder="Enter tracking number"
+                placeholder={content.heroSearchPlaceholder}
                 autoComplete="off"
                 spellCheck={false}
                 className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-[#151619] placeholder:font-sans placeholder:text-zinc-400 focus:outline-none"
@@ -116,26 +113,31 @@ export function HeroSection({
           </form>
 
           {/* 3-Column Minimal Stat Strip */}
-          <div className="mt-10 flex flex-wrap items-center gap-5 sm:gap-6">
-            {STATS.map((stat, index) => (
-              <div key={stat.label} className="flex items-center gap-5 sm:gap-6">
-                <div>
-                  <p className="text-[20px] font-bold leading-tight tracking-tight text-[#151619] sm:text-[22px]">
-                    {stat.value}
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-zinc-500">
-                    {stat.label}
-                  </p>
+          {stats.length > 0 ? (
+            <div className="mt-10 flex flex-wrap items-center gap-5 sm:gap-6">
+              {stats.map((stat, index) => (
+                <div
+                  key={`${stat.label}-${index}`}
+                  className="flex items-center gap-5 sm:gap-6"
+                >
+                  <div>
+                    <p className="text-[20px] font-bold leading-tight tracking-tight text-[#151619] sm:text-[22px]">
+                      {stat.value}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-zinc-500">
+                      {stat.label}
+                    </p>
+                  </div>
+                  {index < stats.length - 1 ? (
+                    <div
+                      aria-hidden="true"
+                      className="hidden h-7 w-px bg-zinc-300/80 sm:block"
+                    />
+                  ) : null}
                 </div>
-                {index < STATS.length - 1 ? (
-                  <div
-                    aria-hidden="true"
-                    className="hidden h-7 w-px bg-zinc-300/80 sm:block"
-                  />
-                ) : null}
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : null}
         </motion.div>
       </div>
     </section>

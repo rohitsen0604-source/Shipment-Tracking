@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CmsProvider } from "@/components/providers/CmsProvider";
 import { CompanyProvider } from "@/components/providers/CompanyProvider";
 import { brandConfig } from "@/config/brand";
 import "./globals.css";
@@ -19,7 +20,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-canvas text-charcoal antialiased">
-        <CompanyProvider>{children}</CompanyProvider>
+        <CompanyProvider>
+          <CmsProvider>{children}</CmsProvider>
+        </CompanyProvider>
       </body>
     </html>
   );

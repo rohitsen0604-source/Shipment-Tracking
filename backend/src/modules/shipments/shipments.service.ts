@@ -474,7 +474,12 @@ export const updateShipmentStatus = async (
         trackingEvent,
         deduplicated: false,
       };
-    });
+    },
+    {
+      maxWait: 10000,
+      timeout: 15000,
+    }
+    );
 
     return result;
   } catch (error) {

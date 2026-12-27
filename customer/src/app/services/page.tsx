@@ -3,106 +3,26 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Building2,
   CheckCircle2,
   Clock,
-  MapPin,
-  Package,
-  PackageCheck,
-  Search,
+  HelpCircle,
   ShieldCheck,
-  Truck,
-  Zap,
 } from "lucide-react";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
-import { useCustomerCompany } from "@/components/providers/CompanyProvider";
+import {
+  getCmsIconComponent,
+  useWebsiteCms,
+} from "@/components/providers/CmsProvider";
 import { Card } from "@/components/ui/Card";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 
-const CORE_SERVICES = [
-  {
-    icon: Truck,
-    badge: "Nationwide Route Network",
-    title: "Domestic Courier",
-    description:
-      "Dependable city-to-city parcel delivery with scheduled hub transfers and verified doorstep handoff.",
-    highlights: [
-      "Doorstep pickup & destination delivery",
-      "Hub-by-hub custody checkpoints",
-      "Guest consignment tracking with zero sign-up",
-    ],
-  },
-  {
-    icon: Zap,
-    badge: "Priority Dispatch",
-    title: "Express Delivery",
-    description:
-      "Time-critical priority dispatch for urgent documents, sensitive packages, and fast regional commitments.",
-    highlights: [
-      "Priority sorting & expedited dispatch",
-      "Scheduled expected delivery dates",
-      "Clear timestamped milestone updates",
-    ],
-  },
-  {
-    icon: Building2,
-    badge: "Commercial Accounts",
-    title: "Business Logistics",
-    description:
-      "Consistent commercial routing and streamlined consignment workflows for growing businesses.",
-    highlights: [
-      "Multi-package commercial consignments",
-      "Printable Air Waybill & 4x6 label support",
-      "Dedicated dispatch coordination desk",
-    ],
-  },
-  {
-    icon: Package,
-    badge: "Standard & Multi-Box",
-    title: "Parcel Transportation",
-    description:
-      "Secure multi-box and standard parcel movement tracked chronologically across every transit hub.",
-    highlights: [
-      "Handled by parcel count & actual weight",
-      "Special handling instructions recorded at booking",
-      "Direct recipient handover verification",
-    ],
-  },
-];
-
-const WORKFLOW_STEPS = [
-  {
-    step: "01",
-    icon: PackageCheck,
-    title: "Book Shipment",
-    description:
-      "Consignment details, origin, destination, and handling instructions are logged at dispatch.",
-  },
-  {
-    step: "02",
-    icon: Search,
-    title: "Receive Tracking ID",
-    description:
-      "A unique tracking number and scannable receipt are issued immediately upon booking.",
-  },
-  {
-    step: "03",
-    icon: MapPin,
-    title: "Monitor Checkpoints",
-    description:
-      "Follow pickup, linehaul transit, hub arrivals, and final-mile dispatch milestones.",
-  },
-  {
-    step: "04",
-    icon: CheckCircle2,
-    title: "Verified Delivery",
-    description:
-      "Confirmed doorstep delivery closes the shipment timeline with recorded date and time.",
-  },
-];
-
 export default function ServicesPage() {
-  const company = useCustomerCompany();
+  const { content, services, faqs, isLoaded } = useWebsiteCms();
+  const activeServices = services.filter((s) => s.isActive);
+  const steps = content.howItWorksSteps ?? [];
+  const serviceFaqs = faqs.filter(
+    (f) => f.isActive && f.category === "services"
+  );
 
   return (
     <CustomerLayout>
@@ -110,15 +30,13 @@ export default function ServicesPage() {
       <section className="mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20 lg:px-8">
         <FadeIn className="max-w-3xl space-y-4">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-            Courier &amp; Logistics Services
+            {content.servicesPageEyebrow}
           </p>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#151619] sm:text-5xl">
-            Shipping solutions tailored for every consignment.
+            {content.servicesPageTitle}
           </h1>
           <p className="text-sm leading-relaxed text-zinc-600 sm:text-base">
-            {company.companyName
-              ? `${company.companyName} delivers structured domestic courier, express priority, business logistics, and standard parcel transportation with complete milestone transparency.`
-              : "Structured domestic courier, express priority, business logistics, and standard parcel transportation with complete milestone transparency."}
+            {content.servicesPageDescription}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
@@ -141,46 +59,94 @@ export default function ServicesPage() {
       {/* Core Services Grid */}
       <section className="border-t border-black/[0.05] bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 md:grid-cols-2">
-            {CORE_SERVICES.map((service, idx) => {
-              const Icon = service.icon;
-              return (
-                <FadeIn key={service.title} delay={idx * 0.05}>
-                  <Card className="flex h-full flex-col justify-between rounded-3xl border-black/[0.06] bg-[#FAF9F7] p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300">
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-                          <Icon className="h-5 w-5" />
+          {!isLoaded ? (
+            <div className="grid gap-6 md:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-72 animate-pulse rounded-3xl border border-black/[0.06] bg-[#FAF9F7] p-7"
+                />
+              ))}
+            </div>
+          ) : activeServices.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-zinc-200 bg-[#FAF9F7] p-12 text-center">
+              <p className="text-sm font-semibold text-charcoal">
+                No courier services are currently published.
+              </p>
+              <p className="mt-1 text-xs text-zinc-500">
+                Please contact our dispatch desk or check back shortly.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2">
+              {activeServices.map((service, idx) => {
+                const Icon = getCmsIconComponent(service.icon);
+                return (
+                  <FadeIn key={service.id} delay={idx * 0.05}>
+                    <div id={service.slug} className="scroll-mt-24 h-full">
+                      <Card className="flex h-full flex-col justify-between rounded-3xl border-black/[0.06] bg-[#FAF9F7] p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300">
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                              <Icon className="h-5 w-5" />
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {service.estimatedTransit ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-medium text-zinc-500 border border-black/[0.06]">
+                                  <Clock className="h-3 w-3 text-accent" />
+                                  {service.estimatedTransit}
+                                </span>
+                              ) : null}
+                              <span className="rounded-full border border-black/[0.06] bg-white px-3 py-1 text-[11px] font-semibold text-zinc-600">
+                                {service.badge}
+                              </span>
+                            </div>
+                          </div>
+
+                          <h2 className="mt-5 text-xl font-bold tracking-tight text-charcoal">
+                            {service.title}
+                          </h2>
+                          <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                            {service.fullDescription || service.shortDescription}
+                          </p>
+
+                          {service.highlights.length > 0 ? (
+                            <ul className="mt-5 space-y-2 border-t border-zinc-200/80 pt-4">
+                              {service.highlights.map((point) => (
+                                <li
+                                  key={point}
+                                  className="flex items-center gap-2 text-xs font-medium text-zinc-700"
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" />
+                                  <span>{point}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
                         </div>
-                        <span className="rounded-full border border-black/[0.06] bg-white px-3 py-1 text-[11px] font-semibold text-zinc-600">
-                          {service.badge}
-                        </span>
-                      </div>
 
-                      <h2 className="mt-5 text-xl font-bold tracking-tight text-charcoal">
-                        {service.title}
-                      </h2>
-                      <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                        {service.description}
-                      </p>
-
-                      <ul className="mt-5 space-y-2 border-t border-zinc-200/80 pt-4">
-                        {service.highlights.map((point) => (
-                          <li
-                            key={point}
-                            className="flex items-center gap-2 text-xs font-medium text-zinc-700"
+                        <div className="mt-6 flex items-center justify-between border-t border-zinc-200/70 pt-4">
+                          <Link
+                            href="/track"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-charcoal transition-colors hover:text-accent"
                           >
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" />
-                            <span>{point}</span>
-                          </li>
-                        ))}
-                      </ul>
+                            Track Consignment
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                          <Link
+                            href="/contact"
+                            className="text-xs font-medium text-zinc-500 transition-colors hover:text-charcoal"
+                          >
+                            Inquire Dispatch
+                          </Link>
+                        </div>
+                      </Card>
                     </div>
-                  </Card>
-                </FadeIn>
-              );
-            })}
-          </div>
+                  </FadeIn>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -189,18 +155,18 @@ export default function ServicesPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Dispatch Workflow
+              {content.howItWorksEyebrow}
             </p>
             <h2 className="text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
-              How every consignment moves from acceptance to delivery
+              {content.howItWorksTitle}
             </h2>
           </FadeIn>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW_STEPS.map((item, idx) => {
-              const Icon = item.icon;
+            {steps.map((item, idx) => {
+              const Icon = getCmsIconComponent(item.icon);
               return (
-                <FadeIn key={item.step} delay={idx * 0.05}>
+                <FadeIn key={`${item.step}-${idx}`} delay={idx * 0.05}>
                   <Card className="h-full rounded-3xl border-black/[0.06] bg-white p-6">
                     <div className="flex items-center justify-between">
                       <span className="tabular-nums font-mono text-2xl font-bold text-accent">
@@ -222,6 +188,30 @@ export default function ServicesPage() {
             })}
           </div>
 
+          {serviceFaqs.length > 0 ? (
+            <div className="mt-12 space-y-4">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent">
+                <HelpCircle className="h-4 w-4" />
+                Service FAQs
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                {serviceFaqs.map((faq) => (
+                  <Card
+                    key={faq.id}
+                    className="rounded-2xl border-black/[0.06] bg-white p-5"
+                  >
+                    <h3 className="text-sm font-bold text-charcoal">
+                      {faq.question}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
+                      {faq.answer}
+                    </p>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {/* Bottom Charcoal Banner */}
           <FadeIn delay={0.1} className="mt-12">
             <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#151619] p-8 text-white sm:flex-row sm:items-center sm:p-10">
@@ -237,10 +227,10 @@ export default function ServicesPage() {
                   </span>
                 </div>
                 <h2 className="text-2xl font-bold tracking-tight">
-                  Already have a tracking number?
+                  {content.servicesCtaTitle}
                 </h2>
                 <p className="text-sm text-zinc-400">
-                  Check live status and checkpoint history in seconds—no sign-up needed.
+                  {content.servicesCtaDescription}
                 </p>
               </div>
               <Link

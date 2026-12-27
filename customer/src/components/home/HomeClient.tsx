@@ -11,6 +11,7 @@ import {
 } from "@/components/home/HomeSections";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
 import { ShipmentLoadingScreen } from "@/components/loading/ShipmentLoadingScreen";
+import { useWebsiteCms } from "@/components/providers/CmsProvider";
 import { useCustomerCompany } from "@/components/providers/CompanyProvider";
 import { TrackingResultSection } from "@/components/tracking/TrackingResultSection";
 import { useMinimumLoading } from "@/hooks/useMinimumLoading";
@@ -23,13 +24,15 @@ const TRACKING_TIMEOUT_MS = 12000;
 
 export function HomeClient() {
   const company = useCustomerCompany();
+  const cms = useWebsiteCms();
   const [brandingTimedOut, setBrandingTimedOut] = useState(false);
 
   const [trackingInput, setTrackingInput] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
 
-  const isBusy = (!company.isLoaded && !brandingTimedOut) || isSearching;
+  const isBusy =
+    ((!company.isLoaded || !cms.isLoaded) && !brandingTimedOut) || isSearching;
   const showLoadingScreen = useMinimumLoading(isBusy, 2150);
 
   const [shipmentResult, setShipmentResult] = useState<PublicShipment | null>(

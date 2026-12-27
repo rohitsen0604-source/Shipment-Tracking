@@ -4,161 +4,99 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Building2,
   Check,
-  CheckCircle2,
   Clock,
   Copy,
-  Eye,
   Headphones,
   Mail,
   MapPin,
-  Package,
-  PackageCheck,
   Phone,
   Search,
-  ShieldCheck,
-  Truck,
-  Zap,
 } from "lucide-react";
+import {
+  getCmsIconComponent,
+  useWebsiteCms,
+} from "@/components/providers/CmsProvider";
 import { useCustomerCompany } from "@/components/providers/CompanyProvider";
 import { Card } from "@/components/ui/Card";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 
-const SERVICES = [
-  {
-    icon: Truck,
-    title: "Domestic Courier",
-    description:
-      "Dependable city-to-city parcel delivery with scheduled hub transfers and verified doorstep handoff.",
-    highlight: "Nationwide coverage",
-  },
-  {
-    icon: Zap,
-    title: "Express Delivery",
-    description:
-      "Time-critical priority dispatch for urgent documents, sensitive packages, and next-day commitments.",
-    highlight: "Priority transit lanes",
-  },
-  {
-    icon: Building2,
-    title: "Business Logistics",
-    description:
-      "Consistent commercial routing and streamlined consignment workflows for growing businesses.",
-    highlight: "Dedicated dispatch desk",
-  },
-  {
-    icon: Package,
-    title: "Parcel Transportation",
-    description:
-      "Secure multi-box and standard parcel movement tracked chronologically across every checkpoint.",
-    highlight: "End-to-end custody",
-  },
-];
-
-const HOW_IT_WORKS = [
-  {
-    step: "01",
-    icon: PackageCheck,
-    title: "Book Shipment",
-    description:
-      "Your parcel is registered at our dispatch desk with origin, destination, and delivery schedule.",
-  },
-  {
-    step: "02",
-    icon: Search,
-    title: "Get Tracking ID",
-    description:
-      "Receive a unique consignment tracking number instantly—no customer registration required.",
-  },
-  {
-    step: "03",
-    icon: MapPin,
-    title: "Track Shipment",
-    description:
-      "Enter your tracking code anytime to view live checkpoint updates, locations, and timestamps.",
-  },
-  {
-    step: "04",
-    icon: CheckCircle2,
-    title: "Receive Delivery",
-    description:
-      "Follow final-mile dispatch through confirmed handover at the destination address.",
-  },
-];
-
-const WHY_CHOOSE_US = [
-  {
-    icon: Clock,
-    title: "Reliable Delivery",
-    description:
-      "Consistent transit schedules and disciplined hub-to-hub dispatch execution.",
-  },
-  {
-    icon: Eye,
-    title: "Shipment Visibility",
-    description:
-      "Clear chronological milestones capturing status, location, date, and time.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Easy Tracking",
-    description:
-      "Instant guest tracking by consignment ID with zero sign-up barriers.",
-  },
-  {
-    icon: Headphones,
-    title: "Customer Support",
-    description:
-      "Responsive dispatch coordination for delivery inquiries and assistance.",
-  },
-];
-
 export function ServicesSection() {
+  const { content, services, isLoaded } = useWebsiteCms();
+  const activeServices = services.filter((s) => s.isActive);
+
   return (
     <section
       id="services"
       className="border-t border-black/[0.05] bg-white py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <FadeIn className="max-w-2xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Our Services
-          </p>
-          <h2 className="text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
-            Courier solutions engineered for every parcel.
-          </h2>
-          <p className="text-base leading-relaxed text-zinc-600">
-            Whether sending a single priority envelope or coordinating daily
-            commercial dispatches, every consignment moves with full visibility.
-          </p>
-        </FadeIn>
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <FadeIn className="max-w-2xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+              {content.servicesEyebrow}
+            </p>
+            <h2 className="text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
+              {content.servicesTitle}
+            </h2>
+            <p className="text-base leading-relaxed text-zinc-600">
+              {content.servicesDescription}
+            </p>
+          </FadeIn>
+
+          <Link
+            href="/services"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-charcoal transition-colors hover:text-accent"
+          >
+            View All Services
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICES.map((service, idx) => {
-            const Icon = service.icon;
-            return (
-              <FadeIn key={service.title} delay={idx * 0.05} scrollReveal>
-                <Card className="group flex h-full flex-col justify-between rounded-3xl border-black/[0.06] bg-[#FAF9F7] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-[0_14px_32px_rgba(20,21,24,0.05)]">
-                  <div className="space-y-4">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent transition-transform duration-200 group-hover:scale-105">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="text-lg font-bold tracking-tight text-charcoal">
-                      {service.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-zinc-600">
-                      {service.description}
-                    </p>
-                  </div>
+          {!isLoaded ? (
+            Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-60 animate-pulse rounded-3xl border border-black/[0.06] bg-[#FAF9F7] p-6"
+              />
+            ))
+          ) : activeServices.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-zinc-200 bg-[#FAF9F7] p-8 text-center text-sm text-zinc-500 sm:col-span-2 lg:col-span-4">
+              No active courier services configured yet.
+            </div>
+          ) : (
+            activeServices.map((service, idx) => {
+              const Icon = getCmsIconComponent(service.icon);
+              return (
+                <FadeIn key={service.id} delay={idx * 0.05} scrollReveal>
+                  <Link
+                    href={`/services#${service.slug}`}
+                    className="block h-full"
+                  >
+                    <Card className="group flex h-full flex-col justify-between rounded-3xl border-black/[0.06] bg-[#FAF9F7] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-[0_14px_32px_rgba(20,21,24,0.05)]">
+                      <div className="space-y-4">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent transition-transform duration-200 group-hover:scale-105">
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <h3 className="text-lg font-bold tracking-tight text-charcoal">
+                          {service.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-zinc-600">
+                          {service.shortDescription}
+                        </p>
+                      </div>
 
-                  <div className="mt-6 border-t border-zinc-200/80 pt-4 text-xs font-semibold text-charcoal">
-                    {service.highlight}
-                  </div>
-                </Card>
-              </FadeIn>
-            );
-          })}
+                      <div className="mt-6 flex items-center justify-between gap-2 border-t border-zinc-200/80 pt-4 text-xs font-semibold text-charcoal">
+                        <span>{service.badge}</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent" />
+                      </div>
+                    </Card>
+                  </Link>
+                </FadeIn>
+              );
+            })
+          )}
         </div>
       </div>
     </section>
@@ -166,6 +104,9 @@ export function ServicesSection() {
 }
 
 export function HowItWorksSection() {
+  const { content } = useWebsiteCms();
+  const steps = content.howItWorksSteps ?? [];
+
   return (
     <section
       id="how-it-works"
@@ -175,15 +116,14 @@ export function HowItWorksSection() {
         <FadeIn className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-xl space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              How It Works
+              {content.howItWorksEyebrow}
             </p>
             <h2 className="text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
-              From booking to verified delivery in four simple steps.
+              {content.howItWorksTitle}
             </h2>
           </div>
           <p className="max-w-sm text-sm text-zinc-500">
-            Transparent milestone tracking designed without registration
-            friction.
+            {content.howItWorksSubtitle}
           </p>
         </FadeIn>
 
@@ -194,10 +134,10 @@ export function HowItWorksSection() {
             className="pointer-events-none absolute inset-x-16 top-10 hidden h-px bg-zinc-200 lg:block"
           />
           <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {HOW_IT_WORKS.map((item, idx) => {
-              const Icon = item.icon;
+            {steps.map((item, idx) => {
+              const Icon = getCmsIconComponent(item.icon);
               return (
-                <FadeIn key={item.step} delay={idx * 0.05} scrollReveal>
+                <FadeIn key={`${item.step}-${idx}`} delay={idx * 0.05} scrollReveal>
                   <Card className="h-full rounded-3xl border-black/[0.06] bg-white p-6 shadow-[0_12px_36px_rgba(20,21,24,0.04)] transition-transform duration-200 hover:-translate-y-0.5">
                     <div className="flex items-center justify-between">
                       <span className="tabular-nums font-mono text-2xl font-bold text-accent">
@@ -230,6 +170,8 @@ export function WhyChooseUsSection({
   onFocusTracking: () => void;
 }) {
   const company = useCustomerCompany();
+  const { content } = useWebsiteCms();
+  const items = content.whyChooseItems ?? [];
 
   return (
     <section
@@ -243,15 +185,14 @@ export function WhyChooseUsSection({
             <div className="flex h-full flex-col justify-between rounded-3xl bg-[#151619] p-8 text-white sm:p-10">
               <div className="space-y-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-                  Why Choose {company.companyName || "Us"}
+                  {content.whyChooseEyebrow ||
+                    `Why Choose ${company.companyName || "Us"}`}
                 </p>
                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                  Built on precision, speed, and honest updates.
+                  {content.whyChooseTitle}
                 </h2>
                 <p className="text-sm leading-relaxed text-zinc-400">
-                  We remove guesswork from parcel delivery. Every checkpoint is
-                  logged by our dispatch team with location, date, time, and
-                  clear status context.
+                  {content.whyChooseDescription}
                 </p>
               </div>
 
@@ -261,7 +202,7 @@ export function WhyChooseUsSection({
                   onClick={onFocusTracking}
                   className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
                 >
-                  Track a Consignment
+                  {content.whyChooseCtaLabel}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -270,10 +211,10 @@ export function WhyChooseUsSection({
 
           {/* 2x2 Feature Cards */}
           <div className="grid gap-6 sm:grid-cols-2 lg:col-span-7">
-            {WHY_CHOOSE_US.map((item, idx) => {
-              const Icon = item.icon;
+            {items.map((item, idx) => {
+              const Icon = getCmsIconComponent(item.icon);
               return (
-                <FadeIn key={item.title} delay={idx * 0.05}>
+                <FadeIn key={`${item.title}-${idx}`} delay={idx * 0.05}>
                   <Card className="h-full rounded-3xl border-black/[0.06] bg-[#FAF9F7] p-6">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-accent shadow-xs">
                       <Icon className="h-5 w-5" />
@@ -297,6 +238,7 @@ export function WhyChooseUsSection({
 
 export function ContactSection() {
   const company = useCustomerCompany();
+  const { content } = useWebsiteCms();
   const [copiedField, setCopiedField] = useState<"phone" | "email" | null>(null);
 
   const handleCopy = async (field: "phone" | "email", value: string) => {
@@ -319,10 +261,10 @@ export function ContactSection() {
           <FadeIn className="space-y-6 lg:col-span-5">
             <div className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-                Customer Support
+                {content.contactSectionEyebrow}
               </p>
               <h2 className="text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
-                Questions about a shipment?
+                {content.contactSectionTitle}
               </h2>
               <p className="text-sm leading-relaxed text-zinc-600">
                 {company.defaultSupportMessage ||

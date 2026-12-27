@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
 import { ShipmentLoadingScreen } from "@/components/loading/ShipmentLoadingScreen";
-import { useCustomerCompany } from "@/components/providers/CompanyProvider";
+import { useWebsiteCms } from "@/components/providers/CmsProvider";
 import { TrackingResultSection } from "@/components/tracking/TrackingResultSection";
 import { Card } from "@/components/ui/Card";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
@@ -25,48 +25,9 @@ import type { PublicShipment } from "@/types/shipment";
 
 const TRACKING_INPUT_REGEX = /^[A-Za-z0-9-]{4,40}$/;
 
-const TRACKING_INSTRUCTIONS = [
-  {
-    step: "01",
-    title: "Locate Your Tracking Number",
-    detail:
-      "Find your unique consignment code on your dispatch receipt or booking confirmation.",
-  },
-  {
-    step: "02",
-    title: "Enter Without Spaces",
-    detail:
-      "Type the alphanumeric code and hyphens into the search box above and select Track Shipment.",
-  },
-  {
-    step: "03",
-    title: "Inspect Live Milestones",
-    detail:
-      "Review current status, expected delivery date, and chronological hub-by-hub updates immediately—no login needed.",
-  },
-];
-
-const FAQS = [
-  {
-    question: "Do I need an account to track my shipment?",
-    answer:
-      "No. Customer tracking is completely public and registration-free. You only need a valid tracking number.",
-  },
-  {
-    question: "What do the shipment statuses mean?",
-    answer:
-      "Shipments progress through Booked, Picked Up, In Transit, Arrived at Hub, Out for Delivery, and Delivered (or Delivery Failed / Returned if an exception occurs).",
-  },
-  {
-    question: "Why is my tracking number showing as not found?",
-    answer:
-      "Double-check that every letter, number, and hyphen matches your receipt. If the shipment was just booked, verify the code with the sender or our support desk.",
-  },
-];
-
 export default function TrackPage() {
   const router = useRouter();
-  const company = useCustomerCompany();
+  const { content, faqs, isLoaded } = useWebsiteCms();
   const [trackingNumber, setTrackingNumber] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -80,6 +41,15 @@ export default function TrackPage() {
   } | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const showLoadingScreen = useMinimumLoading(isSearching, 2150);
+
+  const instructions = content.trackInstructions ?? [];
+  const trackingFaqs = faqs.filter(
+    (f) => f.isActive && (f.category === "tracking" || f.category === "general")
+  );
+  const displayFaqs =
+    trackingFaqs.length > 0
+      ? trackingFaqs
+      : faqs.filter((f) => f.isActive);
 
   const handleSearch = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -157,15 +127,13 @@ export default function TrackPage() {
 
           <FadeIn className="space-y-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-              Live Consignment Lookup
+              {content.trackPageEyebrow}
             </p>
             <h1 className="text-3xl font-extrabold tracking-tight text-[#151619] sm:text-5xl">
-              Track Your Shipment
+              {content.trackPageTitle}
             </h1>
             <p className="mx-auto max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-              Enter your {company.companyName || "consignment"} tracking number
-              to check current delivery progress, expected arrival, and full
-              milestone history.
+              {content.trackPageDescription}
             </p>
           </FadeIn>
 
@@ -186,7 +154,7 @@ export default function TrackPage() {
                         setTrackingNumber(e.target.value);
                         if (inputError) setInputError(null);
                       }}
-                      placeholder="Enter tracking number"
+                      placeholder={content.trackInputPlaceholder}
                       autoComplete="off"
                       spellCheck={false}
                       className="w-full bg-transparent font-mono text-sm text-charcoal placeholder:font-sans placeholder:text-zinc-400 focus:outline-none"
@@ -234,9 +202,9 @@ export default function TrackPage() {
           </div>
 
           <div className="grid gap-5 md:grid-cols-3">
-            {TRACKING_INSTRUCTIONS.map((item) => (
+            {instructions.map((item, idx) => (
               <Card
-                key={item.step}
+                key={`${item.step}-${idx}`}
                 className="rounded-3xl border-black/[0.06] bg-white p-6"
               >
                 <span className="font-mono text-lg font-bold text-accent">
@@ -263,49 +231,62 @@ export default function TrackPage() {
           </div>
 
           <div className="space-y-3">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <Card
-                  key={faq.question}
-                  padded={false}
-                  className="overflow-hidden rounded-2xl border-black/[0.06] bg-white"
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() =>
-                      setOpenFaqIndex((prev) => (prev === idx ? null : idx))
-                    }
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-4 text-left"
+            {!isLoaded ? (
+              Array.from({ length: 3 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-14 animate-pulse rounded-2xl border border-black/[0.06] bg-white"
+                />
+              ))
+            ) : displayFaqs.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-6 text-center text-sm text-zinc-500">
+                No tracking FAQs configured yet.
+              </div>
+            ) : (
+              displayFaqs.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <Card
+                    key={faq.id}
+                    padded={false}
+                    className="overflow-hidden rounded-2xl border-black/[0.06] bg-white"
                   >
-                    <span className="text-sm font-semibold text-charcoal">
-                      {faq.question}
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-accent" : ""
-                      }`}
-                    />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen ? (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden border-t border-zinc-100"
-                      >
-                        <p className="px-6 py-4 text-sm leading-relaxed text-zinc-600">
-                          {faq.answer}
-                        </p>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
-                </Card>
-              );
-            })}
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() =>
+                        setOpenFaqIndex((prev) => (prev === idx ? null : idx))
+                      }
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-4 text-left"
+                    >
+                      <span className="text-sm font-semibold text-charcoal">
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 ${
+                          isOpen ? "rotate-180 text-accent" : ""
+                        }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen ? (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden border-t border-zinc-100"
+                        >
+                          <p className="px-6 py-4 text-sm leading-relaxed text-zinc-600">
+                            {faq.answer}
+                          </p>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </Card>
+                );
+              })
+            )}
           </div>
         </section>
       </CustomerLayout>

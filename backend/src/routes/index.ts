@@ -1,6 +1,7 @@
 import { Router } from "express";
 import adminRoutes from "../modules/admin/admin.routes";
 import authRoutes from "../modules/auth/auth.routes";
+import cmsRoutes from "../modules/cms/cms.routes";
 import dashboardRoutes from "../modules/dashboard/dashboard.routes";
 import reportsRoutes from "../modules/reports/reports.routes";
 import publicRoutes from "../modules/settings/public.routes";
@@ -22,6 +23,7 @@ apiRouter.use("/tracking", trackingRoutes);
 apiRouter.use("/tracking-history", trackingHistoryRoutes);
 apiRouter.use("/reports", reportsRoutes);
 apiRouter.use("/settings", settingsRoutes);
+apiRouter.use("/cms", cmsRoutes);
 apiRouter.use("/public", publicRoutes);
 
 export default apiRouter;

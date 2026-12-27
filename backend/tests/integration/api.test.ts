@@ -126,6 +126,10 @@ describe.skipIf(!HAS_DB)("Backend API integration suite", () => {
       { method: "get" as const, path: "/api/tracking-history/export" },
       { method: "get" as const, path: "/api/settings/company" },
       { method: "patch" as const, path: "/api/settings/company" },
+      { method: "get" as const, path: "/api/cms" },
+      { method: "patch" as const, path: "/api/cms/content" },
+      { method: "post" as const, path: "/api/cms/services" },
+      { method: "post" as const, path: "/api/cms/faqs" },
       { method: "get" as const, path: "/api/auth/me" },
     ];
 
@@ -295,7 +299,103 @@ describe.skipIf(!HAS_DB)("Backend API integration suite", () => {
         "%%EOF"
       );
     }
-  });
+  }, 60000);
+
+  it("auto-bootstraps website CMS and reflects admin CMS edits on public API", async () => {
+    const publicInitial = await request(app).get("/api/public/cms");
+    expect(publicInitial.status).toBe(200);
+    expect(publicInitial.body.data.content.heroTitleAccent).toBeTruthy();
+    expect(publicInitial.body.data.services.length).toBeGreaterThanOrEqual(4);
+    expect(publicInitial.body.data.faqs.length).toBeGreaterThanOrEqual(4);
+
+    const originalEyebrow = publicInitial.body.data.content
+      .heroEyebrow as string;
+    const patchedEyebrow = `CMS-TEST-${Date.now()}`;
+
+    const patchContentRes = await request(app)
+      .patch("/api/cms/content")
+      .set("Cookie", adminCookie)
+      .send({ heroEyebrow: patchedEyebrow });
+    expect(patchContentRes.status).toBe(200);
+    expect(patchContentRes.body.data.content.heroEyebrow).toBe(patchedEyebrow);
+
+    const publicAfterContent = await request(app).get("/api/public/cms");
+    expect(publicAfterContent.status).toBe(200);
+    expect(publicAfterContent.body.data.content.heroEyebrow).toBe(
+      patchedEyebrow
+    );
+
+    // Restore original eyebrow cleanly
+    const restoreRes = await request(app)
+      .patch("/api/cms/content")
+      .set("Cookie", adminCookie)
+      .send({ heroEyebrow: originalEyebrow });
+    expect(restoreRes.status).toBe(200);
+
+    // Create, toggle hidden, and delete temporary service module
+    const svcSlug = `temp-cms-service-${Date.now()}`;
+    const createSvc = await request(app)
+      .post("/api/cms/services")
+      .set("Cookie", adminCookie)
+      .send({
+        title: "Temporary Verification Courier",
+        slug: svcSlug,
+        badge: "Test Module",
+        shortDescription: "Automated CMS verification service card.",
+        fullDescription: "Full automated verification description for CMS module.",
+        highlights: ["Automated check"],
+        estimatedTransit: "Same Day",
+        icon: "truck",
+        sortOrder: 99,
+        isActive: true,
+      });
+    expect(createSvc.status).toBe(201);
+    const svcId = createSvc.body.data.service.id as string;
+
+    const hideSvc = await request(app)
+      .patch(`/api/cms/services/${svcId}`)
+      .set("Cookie", adminCookie)
+      .send({ isActive: false });
+    expect(hideSvc.status).toBe(200);
+
+    const publicHiddenCheck = await request(app).get("/api/public/cms");
+    expect(
+      (publicHiddenCheck.body.data.services as Array<{ id: string }>).some(
+        (s) => s.id === svcId
+      )
+    ).toBe(false);
+
+    const delSvc = await request(app)
+      .delete(`/api/cms/services/${svcId}`)
+      .set("Cookie", adminCookie);
+    expect(delSvc.status).toBe(200);
+
+    // Create, update, and delete temporary FAQ
+    const createFaq = await request(app)
+      .post("/api/cms/faqs")
+      .set("Cookie", adminCookie)
+      .send({
+        category: "tracking",
+        question: "Temporary CMS verification FAQ?",
+        answer: "Temporary answer removed after verification.",
+        sortOrder: 99,
+        isActive: true,
+      });
+    expect(createFaq.status).toBe(201);
+    const faqId = createFaq.body.data.faq.id as string;
+
+    const patchFaq = await request(app)
+      .patch(`/api/cms/faqs/${faqId}`)
+      .set("Cookie", adminCookie)
+      .send({ category: "support" });
+    expect(patchFaq.status).toBe(200);
+    expect(patchFaq.body.data.faq.category).toBe("support");
+
+    const delFaq = await request(app)
+      .delete(`/api/cms/faqs/${faqId}`)
+      .set("Cookie", adminCookie);
+    expect(delFaq.status).toBe(200);
+  }, 60000);
 
   it("enforces report validation, CSV sanitization, and logo upload security", async () => {
     const badRange = await request(app)

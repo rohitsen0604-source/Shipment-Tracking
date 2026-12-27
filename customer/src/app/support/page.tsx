@@ -11,55 +11,22 @@ import {
 } from "lucide-react";
 import { ContactSection } from "@/components/home/HomeSections";
 import { CustomerLayout } from "@/components/layouts/CustomerLayout";
-import { useCustomerCompany } from "@/components/providers/CompanyProvider";
+import { useWebsiteCms } from "@/components/providers/CmsProvider";
 import { Card } from "@/components/ui/Card";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 
-const SUPPORT_FAQS = [
-  {
-    question: "How can I track my shipment?",
-    answer:
-      "Open the Track page, enter the tracking number shown on your dispatch receipt without extra spaces, and click Track Shipment. No customer registration or login is required.",
-  },
-  {
-    question: "What do the different shipment statuses mean?",
-    answer:
-      "Shipments move through Booked, Picked Up, In Transit, Arrived at Hub, Out for Delivery, and Delivered. If an exception occurs, you may see On Hold, Delivery Failed, Returned, or Cancelled with a descriptive note.",
-  },
-  {
-    question: "What should I do if my tracking number shows as not found?",
-    answer:
-      "Double-check every letter, digit, and hyphen against your Air Waybill receipt. If the shipment was just booked or you need confirmation, reach our dispatch desk using the phone or email contacts below.",
-  },
-  {
-    question: "How often do shipment updates refresh?",
-    answer:
-      "Each tracking detail page checks automatically every 15 seconds while your browser tab is active, and you can click Refresh Tracking anytime for an immediate check.",
-  },
-];
-
-const STATUS_GUIDE = [
-  {
-    label: "Booked / Picked Up",
-    detail: "Shipment registered and collected from sender location.",
-  },
-  {
-    label: "In Transit / Arrived at Hub",
-    detail: "Moving between regional sorting centers along the route.",
-  },
-  {
-    label: "Out for Delivery",
-    detail: "Assigned to the destination branch for final doorstep delivery.",
-  },
-  {
-    label: "Delivered / Exception",
-    detail: "Completed delivery or recorded exception details with next steps.",
-  },
-];
-
 export default function SupportPage() {
-  const company = useCustomerCompany();
+  const { content, faqs, isLoaded } = useWebsiteCms();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const statusGuide = content.supportStatusGuide ?? [];
+  const filteredFaqs = faqs.filter(
+    (f) => f.isActive && (f.category === "support" || f.category === "general")
+  );
+  const displayFaqs =
+    filteredFaqs.length > 0
+      ? filteredFaqs
+      : faqs.filter((f) => f.isActive);
 
   return (
     <CustomerLayout>
@@ -67,14 +34,13 @@ export default function SupportPage() {
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 sm:pt-20 lg:px-8">
         <FadeIn className="max-w-3xl space-y-4">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-            Customer Support Center
+            {content.supportPageEyebrow}
           </p>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#151619] sm:text-5xl">
-            How can {company.companyName || "our team"} assist you today?
+            {content.supportPageTitle}
           </h1>
           <p className="text-sm leading-relaxed text-zinc-600 sm:text-base">
-            {company.defaultSupportMessage ||
-              "Find instant answers on parcel tracking statuses, delivery timelines, or connect directly with our operations support desk."}
+            {content.supportPageDescription}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -108,9 +74,9 @@ export default function SupportPage() {
               Understanding Tracking Statuses
             </h2>
             <div className="space-y-3 pt-1">
-              {STATUS_GUIDE.map((item) => (
+              {statusGuide.map((item, idx) => (
                 <Card
-                  key={item.label}
+                  key={`${item.label}-${idx}`}
                   className="rounded-2xl border-black/[0.06] bg-[#FAF9F7] p-4"
                 >
                   <p className="text-xs font-bold text-charcoal">
@@ -134,35 +100,48 @@ export default function SupportPage() {
             </h2>
 
             <div className="space-y-3 pt-1">
-              {SUPPORT_FAQS.map((faq, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <Card
-                    key={faq.question}
-                    padded={false}
-                    className="overflow-hidden rounded-2xl border-black/[0.06] bg-[#FAF9F7]"
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-charcoal transition-colors hover:bg-zinc-100/70"
+              {!isLoaded ? (
+                Array.from({ length: 3 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="h-14 animate-pulse rounded-2xl border border-black/[0.06] bg-[#FAF9F7]"
+                  />
+                ))
+              ) : displayFaqs.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-zinc-200 bg-[#FAF9F7] p-6 text-center text-sm text-zinc-500">
+                  No support FAQs published yet.
+                </div>
+              ) : (
+                displayFaqs.map((faq, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <Card
+                      key={faq.id}
+                      padded={false}
+                      className="overflow-hidden rounded-2xl border-black/[0.06] bg-[#FAF9F7]"
                     >
-                      <span>{faq.question}</span>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 ${
-                          isOpen ? "rotate-180 text-accent" : ""
-                        }`}
-                      />
-                    </button>
-                    {isOpen ? (
-                      <div className="border-t border-zinc-200/70 bg-white px-5 py-4 text-sm leading-relaxed text-zinc-600">
-                        {faq.answer}
-                      </div>
-                    ) : null}
-                  </Card>
-                );
-              })}
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-charcoal transition-colors hover:bg-zinc-100/70"
+                      >
+                        <span>{faq.question}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 ${
+                            isOpen ? "rotate-180 text-accent" : ""
+                          }`}
+                        />
+                      </button>
+                      {isOpen ? (
+                        <div className="border-t border-zinc-200/70 bg-white px-5 py-4 text-sm leading-relaxed text-zinc-600">
+                          {faq.answer}
+                        </div>
+                      ) : null}
+                    </Card>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>
