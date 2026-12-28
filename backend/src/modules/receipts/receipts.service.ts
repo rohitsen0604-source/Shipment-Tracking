@@ -255,7 +255,7 @@ export const generateShipmentReceiptPdf = async (
             ellipsis: true,
           });
         doc
-          .fillColor("#FDBA74")
+          .fillColor("#7DD3FC")
           .font("Helvetica-Bold")
           .fontSize(7)
           .text("SHIPPING LABEL", brandTextX, m + 23);
@@ -492,10 +492,38 @@ export const generateShipmentReceiptPdf = async (
       const m = 34;
       const contentW = pageW - m * 2;
 
+      const hasLogo = canEmbedLogoInPdf(logoFile);
+      const textLeft = hasLogo ? m + 80 : m + 16;
+      const companyTextWidth = hasLogo ? 255 : 315;
+
+      const companyLocationLine = joinParts([
+        company.address,
+        company.city,
+        company.state,
+        company.pincode,
+      ]);
+      const companyContactLine = joinParts([
+        company.phone ? `Tel: ${company.phone}` : null,
+        company.supportEmail,
+        company.websiteUrl,
+      ]);
+
+      doc.font("Helvetica-Bold").fontSize(8.5);
+      const taglineH = company.tagline
+        ? Math.ceil(doc.heightOfString(company.tagline, { width: companyTextWidth })) + 3
+        : 0;
+      doc.font("Helvetica").fontSize(7.5);
+      const locationH = companyLocationLine
+        ? Math.ceil(doc.heightOfString(companyLocationLine, { width: companyTextWidth })) + 3
+        : 0;
+      const contactH = companyContactLine
+        ? Math.ceil(doc.heightOfString(companyContactLine, { width: companyTextWidth })) + 2
+        : 0;
+      const headerH = Math.max(88, 36 + taglineH + locationH + contactH + 10);
+
       // Top Dark Accent Header
-      doc.rect(m, m, contentW, 84).fill("#1F2937");
-      let textLeft = m + 16;
-      if (canEmbedLogoInPdf(logoFile)) {
+      doc.rect(m, m, contentW, headerH).fill("#1F2937");
+      if (hasLogo && logoFile) {
         try {
           doc.rect(m + 14, m + 14, 54, 54).fill("#FFFFFF");
           doc.image(logoFile.buffer, m + 18, m + 18, {
@@ -503,7 +531,6 @@ export const generateShipmentReceiptPdf = async (
             align: "center",
             valign: "center",
           });
-          textLeft = m + 80;
         } catch {
           // Ignore non-embeddable logo
         }
@@ -514,54 +541,41 @@ export const generateShipmentReceiptPdf = async (
         .font("Helvetica-Bold")
         .fontSize(17)
         .text(company.companyName, textLeft, m + 14, {
-          width: 265,
+          width: companyTextWidth,
           ellipsis: true,
         });
 
       let companyMetaY = m + 36;
       if (company.tagline) {
         doc
-          .fillColor("#FDBA74")
+          .fillColor("#7DD3FC")
           .font("Helvetica-Bold")
           .fontSize(8.5)
           .text(company.tagline, textLeft, companyMetaY, {
-            width: 265,
+            width: companyTextWidth,
             ellipsis: true,
           });
-        companyMetaY += 12;
+        companyMetaY += taglineH;
       }
 
-      const companyLocationLine = joinParts([
-        company.address,
-        company.city,
-        company.state,
-        company.pincode,
-      ]);
       if (companyLocationLine) {
         doc
           .fillColor("#D1D5DB")
           .font("Helvetica")
           .fontSize(7.5)
           .text(companyLocationLine, textLeft, companyMetaY, {
-            width: 265,
-            ellipsis: true,
+            width: companyTextWidth,
           });
-        companyMetaY += 10;
+        companyMetaY += locationH;
       }
 
-      const companyContactLine = joinParts([
-        company.phone ? `Tel: ${company.phone}` : null,
-        company.supportEmail,
-        company.websiteUrl,
-      ]);
       if (companyContactLine) {
         doc
           .fillColor("#D1D5DB")
           .font("Helvetica")
           .fontSize(7.5)
           .text(companyContactLine, textLeft, companyMetaY, {
-            width: 265,
-            ellipsis: true,
+            width: companyTextWidth,
           });
       }
 
@@ -596,7 +610,7 @@ export const generateShipmentReceiptPdf = async (
           { width: 180, align: "right" }
         );
       doc
-        .fillColor("#FDBA74")
+        .fillColor("#7DD3FC")
         .font("Helvetica-Bold")
         .fontSize(8)
         .text(
@@ -609,7 +623,7 @@ export const generateShipmentReceiptPdf = async (
           { width: 180, align: "right" }
         );
 
-      let y = m + 96;
+      let y = m + headerH + 12;
 
       // Barcode & QR Strip
       doc
@@ -658,14 +672,14 @@ export const generateShipmentReceiptPdf = async (
       // Route Highlight Bar
       doc
         .lineWidth(0.8)
-        .strokeColor("#FDBA74")
-        .fillColor("#FFF7ED")
+        .strokeColor("#00A0E3")
+        .fillColor("#E6F6FD")
         .rect(m, y, contentW, 44)
         .fillAndStroke();
 
       const thirdW = contentW / 3;
       doc
-        .fillColor("#9A3412")
+        .fillColor("#0279B6")
         .font("Helvetica-Bold")
         .fontSize(7)
         .text("ORIGIN", m + 14, y + 8);
@@ -679,7 +693,7 @@ export const generateShipmentReceiptPdf = async (
         });
 
       doc
-        .fillColor("#9A3412")
+        .fillColor("#0279B6")
         .font("Helvetica-Bold")
         .fontSize(7)
         .text("DESTINATION", m + thirdW + 14, y + 8);
@@ -693,7 +707,7 @@ export const generateShipmentReceiptPdf = async (
         });
 
       doc
-        .fillColor("#9A3412")
+        .fillColor("#0279B6")
         .font("Helvetica-Bold")
         .fontSize(7)
         .text("EXPECTED DELIVERY", m + thirdW * 2 + 14, y + 8);
