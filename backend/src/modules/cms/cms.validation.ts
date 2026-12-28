@@ -55,6 +55,11 @@ const footerLinkItemSchema = z.object({
   href: requiredTrimmed(1, 200, "Link URL"),
 });
 
+const privacySectionItemSchema = z.object({
+  heading: requiredTrimmed(2, 120, "Section heading"),
+  body: requiredTrimmed(4, 2500, "Section body"),
+});
+
 export const updateWebsiteContentSchema = z.object({
   heroEyebrow: requiredTrimmed(2, 100, "Hero eyebrow").optional(),
   heroTitleLine1: requiredTrimmed(1, 60, "Hero title line 1").optional(),
@@ -125,6 +130,15 @@ export const updateWebsiteContentSchema = z.object({
   footerQuickLinksTitle: z.string().trim().max(80).optional(),
   footerContactTitle: z.string().trim().max(80).optional(),
   footerQuickLinks: z.array(footerLinkItemSchema).max(12).nullable().optional(),
+
+  postsPageEyebrow: requiredTrimmed(2, 80, "Posts page eyebrow").optional(),
+  postsPageTitle: requiredTrimmed(4, 160, "Posts page title").optional(),
+  postsPageDescription: requiredTrimmed(10, 450, "Posts page description").optional(),
+
+  privacyPolicyTitle: requiredTrimmed(2, 120, "Privacy Policy title").optional(),
+  privacyEffectiveDate: requiredTrimmed(2, 80, "Privacy Effective Date").optional(),
+  privacyIntro: requiredTrimmed(10, 1200, "Privacy Policy intro").optional(),
+  privacySections: z.array(privacySectionItemSchema).max(20).nullable().optional(),
 });
 
 export type UpdateWebsiteContentInput = z.infer<
@@ -210,3 +224,39 @@ export const updateWebsiteFaqSchema = createWebsiteFaqSchema.partial();
 
 export type CreateWebsiteFaqInput = z.infer<typeof createWebsiteFaqSchema>;
 export type UpdateWebsiteFaqInput = z.infer<typeof updateWebsiteFaqSchema>;
+
+export const createWebsitePostSchema = z.object({
+  title: requiredTrimmed(3, 220, "Post title"),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9-]+$/, "Slug may contain lowercase letters, numbers, and hyphens.")
+    .max(120)
+    .optional(),
+  category: requiredTrimmed(2, 60, "Post category").default("Updates"),
+  excerpt: requiredTrimmed(8, 400, "Post summary"),
+  content: requiredTrimmed(12, 12000, "Post content"),
+  coverImageUrl: z
+    .string()
+    .trim()
+    .max(500, "Cover image URL cannot exceed 500 characters.")
+    .refine(
+      (val) =>
+        val === "" ||
+        val.startsWith("/images/") ||
+        val.startsWith("/api/") ||
+        /^https?:\/\/.+/i.test(val),
+      "Image URL must be a valid https:// URL or /images/ path."
+    )
+    .nullable()
+    .optional(),
+  publishedDate: requiredTrimmed(2, 60, "Published date").default("December 28, 2026"),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+  isPublished: z.boolean().default(true),
+});
+
+export const updateWebsitePostSchema = createWebsitePostSchema.partial();
+
+export type CreateWebsitePostInput = z.infer<typeof createWebsitePostSchema>;
+export type UpdateWebsitePostInput = z.infer<typeof updateWebsitePostSchema>;

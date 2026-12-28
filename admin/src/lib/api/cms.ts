@@ -6,6 +6,7 @@ import type {
   ServiceIconName,
   WebsiteContentDto,
   WebsiteFaqDto,
+  WebsitePostDto,
 } from "@/types/cms";
 import { apiClient } from "./client";
 
@@ -162,4 +163,64 @@ export async function deleteAdminWebsiteFaq(
   return apiClient.delete<{ id: string; message: string }>(
     `/cms/faqs/${encodeURIComponent(id)}`
   );
+}
+
+export interface WebsitePostPayload {
+  title: string;
+  slug?: string;
+  category: string;
+  excerpt: string;
+  content: string;
+  coverImageUrl?: string | null;
+  publishedDate: string;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export async function createAdminWebsitePost(
+  payload: WebsitePostPayload
+): Promise<{ post: WebsitePostDto; message: string }> {
+  return apiClient.post<{ post: WebsitePostDto; message: string }>(
+    "/cms/posts",
+    payload
+  );
+}
+
+export async function updateAdminWebsitePost(
+  id: string,
+  payload: Partial<WebsitePostPayload>
+): Promise<{ post: WebsitePostDto; message: string }> {
+  return apiClient.patch<{ post: WebsitePostDto; message: string }>(
+    `/cms/posts/${encodeURIComponent(id)}`,
+    payload
+  );
+}
+
+export async function deleteAdminWebsitePost(
+  id: string
+): Promise<{ id: string; message: string }> {
+  return apiClient.delete<{ id: string; message: string }>(
+    `/cms/posts/${encodeURIComponent(id)}`
+  );
+}
+
+export async function uploadAdminPostImage(
+  id: string,
+  file: File
+): Promise<{ post: WebsitePostDto; message: string }> {
+  const formData = new FormData();
+  formData.append("image", file);
+  const res = await fetch(
+    `${adminEnv.apiBaseUrl}/cms/posts/${encodeURIComponent(id)}/image`,
+    {
+      method: "POST",
+      body: formData,
+      credentials: "include",
+    }
+  );
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json?.error?.message ?? "Failed to upload post image.");
+  }
+  return json.data as { post: WebsitePostDto; message: string };
 }

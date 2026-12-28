@@ -23,6 +23,7 @@ const CUSTOMER_NAV = [
   { label: "Services", href: "/services" },
   { label: "About Us", href: "/about" },
   { label: "Support", href: "/support" },
+  { label: "Posts", href: "/posts" },
 ];
 
 export function CustomerLayout({
@@ -279,6 +280,7 @@ export function CustomerLayout({
                         href: item.href,
                       })),
                       { label: "Contact", href: "/contact" },
+                      { label: "Privacy Policy", href: "/privacy-policy" },
                       { label: "Track Now", href: "/track-now" },
                     ]
                 ).map((item, idx) => {
@@ -384,7 +386,15 @@ export function CustomerLayout({
                   company.companyName || "Courier Services"
                 }. All rights reserved.`}
             </span>
-            {company.tagline ? <span>{company.tagline}</span> : null}
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href="/privacy-policy"
+                className="transition-colors hover:text-charcoal"
+              >
+                Privacy Policy
+              </Link>
+              {company.tagline ? <span>{company.tagline}</span> : null}
+            </div>
           </div>
         </div>
       </footer>

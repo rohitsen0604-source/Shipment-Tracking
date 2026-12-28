@@ -33,6 +33,7 @@ import type {
   PublicCmsBundle,
   WebsiteContentDto,
   WebsiteFaqDto,
+  WebsitePostDto,
 } from "@/types/cms";
 
 export function resolveServiceImageUrl(
@@ -264,8 +265,18 @@ const FALLBACK_CONTENT: WebsiteContentDto = {
     { label: "About Us", href: "/about" },
     { label: "Support", href: "/support" },
     { label: "Contact", href: "/contact" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Track Now", href: "/track-now" },
   ],
+  postsPageEyebrow: "Latest Posts & Updates",
+  postsPageTitle: "Courier Insights, Updates & Guides",
+  postsPageDescription:
+    "Fresh stories, shipping checklists, and service updates straight from Skypost Express.",
+  privacyPolicyTitle: "Privacy Policy",
+  privacyEffectiveDate: "1st January, 2025",
+  privacyIntro:
+    "Skypost Express Domestic & International Courier Service values your privacy. This Privacy Policy explains how we collect, use, and protect your information when you visit our website or use our tracking and courier services.",
+  privacySections: [],
   createdAt: "",
   updatedAt: "",
 };
@@ -274,6 +285,7 @@ export interface CmsContextValue {
   content: WebsiteContentDto;
   services: CourierServiceDto[];
   faqs: WebsiteFaqDto[];
+  posts: WebsitePostDto[];
   isLoaded: boolean;
   hasRemoteData: boolean;
   refreshCms: () => Promise<void>;
@@ -283,6 +295,7 @@ const CmsContext = createContext<CmsContextValue>({
   content: FALLBACK_CONTENT,
   services: [],
   faqs: [],
+  posts: [],
   isLoaded: false,
   hasRemoteData: false,
   refreshCms: async () => {},
@@ -312,6 +325,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       content: bundle?.content ?? FALLBACK_CONTENT,
       services: bundle?.services ?? [],
       faqs: bundle?.faqs ?? [],
+      posts: bundle?.posts ?? [],
       isLoaded,
       hasRemoteData: Boolean(bundle),
       refreshCms: loadCms,

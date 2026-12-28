@@ -11,6 +11,8 @@ import {
   DEFAULT_FOOTER_QUICK_LINKS,
   DEFAULT_HERO_STATS,
   DEFAULT_HOW_IT_WORKS_STEPS,
+  DEFAULT_POSTS_SEED,
+  DEFAULT_PRIVACY_SECTIONS,
   DEFAULT_SERVICES_SEED,
   DEFAULT_SUPPORT_STATUS_GUIDE,
   DEFAULT_TRACK_INSTRUCTIONS,
@@ -19,9 +21,11 @@ import {
 import type {
   CreateCourierServiceInput,
   CreateWebsiteFaqInput,
+  CreateWebsitePostInput,
   UpdateCourierServiceInput,
   UpdateWebsiteContentInput,
   UpdateWebsiteFaqInput,
+  UpdateWebsitePostInput,
 } from "./cms.validation";
 
 export const WEBSITE_CONTENT_ID = "default";
@@ -43,6 +47,7 @@ const buildDefaultContentData = () => ({
   aboutPillars: DEFAULT_ABOUT_PILLARS as unknown as Prisma.InputJsonValue,
   supportStatusGuide: DEFAULT_SUPPORT_STATUS_GUIDE as unknown as Prisma.InputJsonValue,
   footerQuickLinks: DEFAULT_FOOTER_QUICK_LINKS as unknown as Prisma.InputJsonValue,
+  privacySections: DEFAULT_PRIVACY_SECTIONS as unknown as Prisma.InputJsonValue,
 });
 
 export const ensureCmsBootstrapped = async () => {
@@ -77,14 +82,20 @@ export const ensureCmsBootstrapped = async () => {
       }
     }
 
-    // Backfill default card images on seeded services when imageUrl is not yet set
-    for (const seed of DEFAULT_SERVICES_SEED) {
-      if (seed.imageUrl) {
-        await prisma.courierService.updateMany({
-          where: { slug: seed.slug, imageUrl: null },
-          data: { imageUrl: seed.imageUrl },
-        });
-      }
+    // Backfill default card images only when any seeded service is missing an imageUrl
+    const missingImageCount = await prisma.courierService.count({
+      where: { imageUrl: null },
+    });
+    if (missingImageCount > 0) {
+      await Promise.all(
+        DEFAULT_SERVICES_SEED.filter((seed) => Boolean(seed.imageUrl)).map(
+          (seed) =>
+            prisma.courierService.updateMany({
+              where: { slug: seed.slug, imageUrl: null },
+              data: { imageUrl: seed.imageUrl },
+            })
+        )
+      );
     }
 
     // Backfill default feature images on whyChooseItems when imageUrl key is missing
@@ -109,6 +120,24 @@ export const ensureCmsBootstrapped = async () => {
       }
     }
 
+    // Backfill default privacy sections if not yet set
+    if (content.privacySections == null) {
+      content = await prisma.websiteContent.update({
+        where: { id: WEBSITE_CONTENT_ID },
+        data: {
+          privacySections: DEFAULT_PRIVACY_SECTIONS as unknown as Prisma.InputJsonValue,
+        },
+      });
+    }
+
+    // Seed initial Skypost Express posts if website_posts table is empty
+    const postCount = await prisma.websitePost.count();
+    if (postCount === 0) {
+      await prisma.websitePost.createMany({
+        data: DEFAULT_POSTS_SEED,
+      });
+    }
+
     return content;
   } catch {
     throw new AppError(
@@ -121,7 +150,7 @@ export const ensureCmsBootstrapped = async () => {
 
 export const getPublicCmsBundle = async () => {
   const content = await ensureCmsBootstrapped();
-  const [services, faqs] = await Promise.all([
+  const [services, faqs, posts] = await Promise.all([
     prisma.courierService.findMany({
       where: { isActive: true },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
@@ -130,23 +159,30 @@ export const getPublicCmsBundle = async () => {
       where: { isActive: true },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     }),
+    prisma.websitePost.findMany({
+      where: { isPublished: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+    }),
   ]);
 
-  return { content, services, faqs };
+  return { content, services, faqs, posts };
 };
 
 export const getAdminCmsBundle = async () => {
   const content = await ensureCmsBootstrapped();
-  const [services, faqs] = await Promise.all([
+  const [services, faqs, posts] = await Promise.all([
     prisma.courierService.findMany({
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     }),
     prisma.websiteFaq.findMany({
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     }),
+    prisma.websitePost.findMany({
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+    }),
   ]);
 
-  return { content, services, faqs };
+  return { content, services, faqs, posts };
 };
 
 export const updateWebsiteContent = async (input: UpdateWebsiteContentInput) => {
@@ -304,6 +340,27 @@ export const updateWebsiteContent = async (input: UpdateWebsiteContentInput) => 
   }
   if (input.footerQuickLinks !== undefined) {
     data.footerQuickLinks = input.footerQuickLinks as unknown as Prisma.InputJsonValue;
+  }
+  if (input.postsPageEyebrow !== undefined) {
+    data.postsPageEyebrow = input.postsPageEyebrow;
+  }
+  if (input.postsPageTitle !== undefined) {
+    data.postsPageTitle = input.postsPageTitle;
+  }
+  if (input.postsPageDescription !== undefined) {
+    data.postsPageDescription = input.postsPageDescription;
+  }
+  if (input.privacyPolicyTitle !== undefined) {
+    data.privacyPolicyTitle = input.privacyPolicyTitle;
+  }
+  if (input.privacyEffectiveDate !== undefined) {
+    data.privacyEffectiveDate = input.privacyEffectiveDate;
+  }
+  if (input.privacyIntro !== undefined) {
+    data.privacyIntro = input.privacyIntro;
+  }
+  if (input.privacySections !== undefined) {
+    data.privacySections = input.privacySections as unknown as Prisma.InputJsonValue;
   }
 
   return prisma.websiteContent.update({
@@ -623,4 +680,183 @@ export const deleteWebsiteFaq = async (id: string) => {
 
   await prisma.websiteFaq.delete({ where: { id } });
   return { id };
+};
+
+const getPostImagesDir = (): string =>
+  path.resolve(env.uploadDirectory, "posts");
+
+export const getPublishedPosts = async () => {
+  await ensureCmsBootstrapped();
+  return prisma.websitePost.findMany({
+    where: { isPublished: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+  });
+};
+
+export const getPublishedPostBySlug = async (slug: string) => {
+  await ensureCmsBootstrapped();
+  const post = await prisma.websitePost.findFirst({
+    where: { slug, isPublished: true },
+  });
+  if (!post) {
+    throw new AppError("Post not found.", 404, "POST_NOT_FOUND");
+  }
+  return post;
+};
+
+export const createWebsitePost = async (input: CreateWebsitePostInput) => {
+  await ensureCmsBootstrapped();
+
+  const baseSlug = input.slug || toSlug(input.title);
+  const existingWithSlug = await prisma.websitePost.findUnique({
+    where: { slug: baseSlug },
+    select: { id: true },
+  });
+  const slug = existingWithSlug
+    ? `${baseSlug}-${Date.now().toString(36).slice(-4)}`
+    : baseSlug;
+
+  return prisma.websitePost.create({
+    data: {
+      title: input.title,
+      slug,
+      category: input.category,
+      excerpt: input.excerpt,
+      content: input.content,
+      coverImageUrl: input.coverImageUrl || null,
+      publishedDate: input.publishedDate,
+      sortOrder: input.sortOrder,
+      isPublished: input.isPublished,
+    },
+  });
+};
+
+export const updateWebsitePost = async (
+  id: string,
+  input: UpdateWebsitePostInput
+) => {
+  const existing = await prisma.websitePost.findUnique({ where: { id } });
+  if (!existing) {
+    throw new AppError("Post not found.", 404, "POST_NOT_FOUND");
+  }
+
+  let nextSlug: string | undefined;
+  if (input.slug && input.slug !== existing.slug) {
+    const conflict = await prisma.websitePost.findFirst({
+      where: { slug: input.slug, id: { not: id } },
+      select: { id: true },
+    });
+    if (conflict) {
+      throw new AppError(
+        "Another post already uses this URL slug.",
+        409,
+        "SLUG_CONFLICT"
+      );
+    }
+    nextSlug = input.slug;
+  }
+
+  return prisma.websitePost.update({
+    where: { id },
+    data: {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(nextSlug !== undefined ? { slug: nextSlug } : {}),
+      ...(input.category !== undefined ? { category: input.category } : {}),
+      ...(input.excerpt !== undefined ? { excerpt: input.excerpt } : {}),
+      ...(input.content !== undefined ? { content: input.content } : {}),
+      ...(input.coverImageUrl !== undefined
+        ? { coverImageUrl: input.coverImageUrl || null }
+        : {}),
+      ...(input.publishedDate !== undefined
+        ? { publishedDate: input.publishedDate }
+        : {}),
+      ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+      ...(input.isPublished !== undefined
+        ? { isPublished: input.isPublished }
+        : {}),
+    },
+  });
+};
+
+export const deleteWebsitePost = async (id: string) => {
+  const existing = await prisma.websitePost.findUnique({ where: { id } });
+  if (!existing) {
+    throw new AppError("Post not found.", 404, "POST_NOT_FOUND");
+  }
+
+  await prisma.websitePost.delete({ where: { id } });
+  return { id };
+};
+
+export const uploadWebsitePostCoverImage = async (
+  id: string,
+  file?: Express.Multer.File
+) => {
+  if (!file) {
+    throw new AppError("No post image file provided.", 400, "MISSING_FILE");
+  }
+  if (file.size > MAX_SERVICE_IMAGE_BYTES) {
+    throw new AppError(
+      "Post image must not exceed 3 MB.",
+      400,
+      "FILE_TOO_LARGE"
+    );
+  }
+  const detected = detectServiceImageType(file.buffer);
+  if (!detected) {
+    throw new AppError(
+      "Only valid PNG, JPEG, or WEBP images are supported.",
+      400,
+      "INVALID_IMAGE_CONTENT"
+    );
+  }
+
+  const existing = await prisma.websitePost.findUnique({ where: { id } });
+  if (!existing) {
+    throw new AppError("Post not found.", 404, "POST_NOT_FOUND");
+  }
+
+  const dir = getPostImagesDir();
+  await fs.mkdir(dir, { recursive: true });
+  const filename = `post-${id}-${crypto.randomUUID()}.${detected.ext}`;
+  await fs.writeFile(path.join(dir, filename), file.buffer);
+
+  try {
+    const oldFiles = await fs.readdir(dir);
+    for (const old of oldFiles) {
+      if (old.startsWith(`post-${id}-`) && old !== filename) {
+        await fs.unlink(path.join(dir, old)).catch(() => undefined);
+      }
+    }
+  } catch {
+    // Ignore cleanup failure
+  }
+
+  const coverImageUrl = `/api/public/cms/posts/${id}/image?v=${Date.now()}`;
+  return prisma.websitePost.update({
+    where: { id },
+    data: { coverImageUrl },
+  });
+};
+
+export const readWebsitePostCoverImageFile = async (
+  id: string
+): Promise<{ buffer: Buffer; mime: string } | null> => {
+  const dir = getPostImagesDir();
+  try {
+    const files = await fs.readdir(dir);
+    const match = files.find((f) => f.startsWith(`post-${id}-`));
+    if (!match) return null;
+    const buffer = await fs.readFile(path.join(dir, match));
+    const ext = path.extname(match).toLowerCase();
+    const mime =
+      ext === ".png"
+        ? "image/png"
+        : ext === ".webp"
+        ? "image/webp"
+        : "image/jpeg";
+    return { buffer, mime };
+  } catch {
+    return null;
+  }
 };

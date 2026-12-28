@@ -231,6 +231,15 @@ model WebsiteContent {
   footerContactTitle    String   @default("Contact Information")
   footerQuickLinks      Json?
 
+  postsPageEyebrow      String   @default("Latest Posts & Updates")
+  postsPageTitle        String   @default("Courier Insights, Updates & Guides")
+  postsPageDescription  String   @default("Fresh stories, shipping checklists, and service updates straight from Skypost Express.")
+
+  privacyPolicyTitle    String   @default("Privacy Policy")
+  privacyEffectiveDate  String   @default("1st January, 2025")
+  privacyIntro          String   @default("Skypost Express Domestic & International Courier Service values your privacy. This Privacy Policy explains how we collect, use, and protect your information when you visit our website or use our tracking and courier services.")
+  privacySections       Json?
+
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 
@@ -289,4 +298,22 @@ model CustomerEnquiry {
   @@index([status, createdAt])
   @@index([createdAt])
   @@map("customer_enquiries")
+}
+
+model WebsitePost {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  category      String   @default("Updates")
+  excerpt       String
+  content       String
+  coverImageUrl String?
+  publishedDate String   @default("December 27, 2026")
+  sortOrder     Int      @default(0)
+  isPublished   Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isPublished, sortOrder, createdAt])
+  @@map("website_posts")
 }

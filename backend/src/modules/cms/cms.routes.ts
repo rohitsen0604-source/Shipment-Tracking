@@ -3,14 +3,18 @@ import { authenticateAdmin } from "../../middleware/authMiddleware";
 import {
   handleCreateCourierService,
   handleCreateWebsiteFaq,
+  handleCreateWebsitePost,
   handleDeleteCourierService,
   handleDeleteWebsiteFaq,
+  handleDeleteWebsitePost,
   handleGetAdminCms,
   handleServiceImageUploadMiddleware,
   handleUpdateCourierService,
   handleUpdateWebsiteContent,
   handleUpdateWebsiteFaq,
+  handleUpdateWebsitePost,
   handleUploadCourierServiceImage,
+  handleUploadWebsitePostImage,
   handleUploadWhyChooseImage,
 } from "./cms.controller";
 
@@ -38,5 +42,14 @@ cmsRoutes.delete("/services/:id", handleDeleteCourierService);
 cmsRoutes.post("/faqs", handleCreateWebsiteFaq);
 cmsRoutes.patch("/faqs/:id", handleUpdateWebsiteFaq);
 cmsRoutes.delete("/faqs/:id", handleDeleteWebsiteFaq);
+
+cmsRoutes.post("/posts", handleCreateWebsitePost);
+cmsRoutes.patch("/posts/:id", handleUpdateWebsitePost);
+cmsRoutes.post(
+  "/posts/:id/image",
+  handleServiceImageUploadMiddleware,
+  handleUploadWebsitePostImage
+);
+cmsRoutes.delete("/posts/:id", handleDeleteWebsitePost);
 
 export default cmsRoutes;

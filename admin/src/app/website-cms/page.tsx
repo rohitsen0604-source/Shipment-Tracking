@@ -14,16 +14,19 @@ import {
   Home,
   ImageIcon,
   Info,
+  Newspaper,
   PanelBottom,
   Plus,
   RefreshCw,
   RotateCcw,
   Save,
+  ShieldCheck,
   Trash2,
   Truck,
   Upload,
 } from "lucide-react";
 import { FaqsManager } from "@/components/cms/FaqsManager";
+import { PostsManager } from "@/components/cms/PostsManager";
 import { ServicesManager } from "@/components/cms/ServicesManager";
 import { AdminLayout } from "@/components/layouts/AdminLayout";
 import { useCompany } from "@/components/providers/CompanyProvider";
@@ -41,9 +44,18 @@ import type {
   CourierServiceDto,
   WebsiteContentDto,
   WebsiteFaqDto,
+  WebsitePostDto,
 } from "@/types/cms";
 
-type CmsTab = "home" | "services" | "about" | "support-track" | "footer" | "faqs";
+type CmsTab =
+  | "home"
+  | "services"
+  | "posts"
+  | "about"
+  | "support-track"
+  | "privacy"
+  | "footer"
+  | "faqs";
 
 const DEFAULT_FOOTER_LINKS = [
   { label: "Home", href: "/" },
@@ -52,14 +64,17 @@ const DEFAULT_FOOTER_LINKS = [
   { label: "About Us", href: "/about" },
   { label: "Support", href: "/support" },
   { label: "Contact", href: "/contact" },
+  { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Track Now", href: "/track-now" },
 ];
 
 const TABS: Array<{ id: CmsTab; label: string; icon: typeof Home }> = [
   { id: "home", label: "Home Page", icon: Home },
   { id: "services", label: "Services Modules", icon: Truck },
+  { id: "posts", label: "Posts & Updates", icon: Newspaper },
   { id: "about", label: "About Us Page", icon: Info },
   { id: "support-track", label: "Track, Support & Contact", icon: FileEdit },
+  { id: "privacy", label: "Privacy Policy", icon: ShieldCheck },
   { id: "footer", label: "Footer", icon: PanelBottom },
   { id: "faqs", label: "FAQs Module", icon: HelpCircle },
 ];
@@ -72,6 +87,7 @@ export default function AdminWebsiteCmsPage() {
   const [content, setContent] = useState<WebsiteContentDto | null>(null);
   const [services, setServices] = useState<CourierServiceDto[]>([]);
   const [faqs, setFaqs] = useState<WebsiteFaqDto[]>([]);
+  const [posts, setPosts] = useState<WebsitePostDto[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -88,6 +104,7 @@ export default function AdminWebsiteCmsPage() {
       setContent(bundle.content);
       setServices(bundle.services);
       setFaqs(bundle.faqs);
+      setPosts(bundle.posts ?? []);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 401) {
         router.replace("/login");
@@ -1336,6 +1353,252 @@ export default function AdminWebsiteCmsPage() {
                   </>
                 ) : null}
 
+                {activeTab === "posts" ? (
+                  <Card className="p-6">
+                    <h2 className="border-b border-border-subtle pb-3 text-sm font-bold text-charcoal">
+                      Posts Page Header (/posts)
+                    </h2>
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <Input
+                        label="Eyebrow Label"
+                        required
+                        value={content.postsPageEyebrow ?? "Latest Posts & Updates"}
+                        onChange={(e) =>
+                          setContent((p) =>
+                            p ? { ...p, postsPageEyebrow: e.target.value } : p
+                          )
+                        }
+                      />
+                      <Input
+                        label="Page Heading"
+                        required
+                        value={
+                          content.postsPageTitle ??
+                          "Courier Insights, Updates & Guides"
+                        }
+                        onChange={(e) =>
+                          setContent((p) =>
+                            p ? { ...p, postsPageTitle: e.target.value } : p
+                          )
+                        }
+                      />
+                      <div className="sm:col-span-2">
+                        <label className="mb-1.5 block text-xs font-semibold text-charcoal">
+                          Supporting Description
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          value={
+                            content.postsPageDescription ??
+                            "Fresh stories, shipping checklists, and service updates straight from Skypost Express."
+                          }
+                          onChange={(e) =>
+                            setContent((p) =>
+                              p
+                                ? { ...p, postsPageDescription: e.target.value }
+                                : p
+                            )
+                          }
+                          className="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-xs text-charcoal outline-none focus:border-accent"
+                        />
+                      </div>
+                    </div>
+                  </Card>
+                ) : null}
+
+                {activeTab === "privacy" ? (
+                  <>
+                    <Card className="p-6">
+                      <h2 className="border-b border-border-subtle pb-3 text-sm font-bold text-charcoal">
+                        Privacy Policy Page Header (/privacy-policy)
+                      </h2>
+                      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <Input
+                          label="Page Title"
+                          required
+                          value={content.privacyPolicyTitle ?? "Privacy Policy"}
+                          onChange={(e) =>
+                            setContent((p) =>
+                              p ? { ...p, privacyPolicyTitle: e.target.value } : p
+                            )
+                          }
+                        />
+                        <Input
+                          label="Effective Date"
+                          required
+                          value={content.privacyEffectiveDate ?? "1st January, 2025"}
+                          onChange={(e) =>
+                            setContent((p) =>
+                              p
+                                ? { ...p, privacyEffectiveDate: e.target.value }
+                                : p
+                            )
+                          }
+                        />
+                        <div className="sm:col-span-2">
+                          <label className="mb-1.5 block text-xs font-semibold text-charcoal">
+                            Introduction Paragraph
+                          </label>
+                          <textarea
+                            rows={3}
+                            required
+                            value={content.privacyIntro ?? ""}
+                            onChange={(e) =>
+                              setContent((p) =>
+                                p ? { ...p, privacyIntro: e.target.value } : p
+                              )
+                            }
+                            className="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-xs text-charcoal outline-none focus:border-accent"
+                          />
+                        </div>
+                      </div>
+                    </Card>
+
+                    <Card className="p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-3">
+                        <div>
+                          <h2 className="text-sm font-bold text-charcoal">
+                            Privacy Policy Sections (Add / Edit / Reorder / Delete)
+                          </h2>
+                          <p className="mt-0.5 text-xs text-zinc-500">
+                            Manage all sections shown on /privacy-policy (up to 20 sections).
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          disabled={(content.privacySections ?? []).length >= 20}
+                          onClick={() =>
+                            setContent((p) => {
+                              if (!p) return p;
+                              const current = [...(p.privacySections ?? [])];
+                              return {
+                                ...p,
+                                privacySections: [
+                                  ...current,
+                                  {
+                                    heading: "New Policy Section",
+                                    body: "Enter policy details here...",
+                                  },
+                                ],
+                              };
+                            })
+                          }
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Add Section
+                        </Button>
+                      </div>
+
+                      <div className="mt-4 space-y-3">
+                        {(content.privacySections ?? []).map((sec, idx, arr) => (
+                          <div
+                            key={idx}
+                            className="space-y-3 rounded-xl border border-border-subtle bg-canvas p-4"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-zinc-500">
+                                Section #{idx + 1}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={idx === 0}
+                                  title="Move Up"
+                                  onClick={() =>
+                                    setContent((p) => {
+                                      if (!p || idx === 0) return p;
+                                      const base = [...(p.privacySections ?? [])];
+                                      const temp = base[idx - 1];
+                                      base[idx - 1] = base[idx];
+                                      base[idx] = temp;
+                                      return { ...p, privacySections: base };
+                                    })
+                                  }
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-white text-zinc-600 hover:border-charcoal hover:text-charcoal disabled:opacity-40"
+                                >
+                                  <ArrowUp className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={idx === arr.length - 1}
+                                  title="Move Down"
+                                  onClick={() =>
+                                    setContent((p) => {
+                                      if (!p || idx >= arr.length - 1) return p;
+                                      const base = [...(p.privacySections ?? [])];
+                                      const temp = base[idx + 1];
+                                      base[idx + 1] = base[idx];
+                                      base[idx] = temp;
+                                      return { ...p, privacySections: base };
+                                    })
+                                  }
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-white text-zinc-600 hover:border-charcoal hover:text-charcoal disabled:opacity-40"
+                                >
+                                  <ArrowDown className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={arr.length <= 1}
+                                  title="Delete Section"
+                                  onClick={() =>
+                                    setContent((p) => {
+                                      if (!p) return p;
+                                      const base = [...(p.privacySections ?? [])];
+                                      if (base.length <= 1) return p;
+                                      base.splice(idx, 1);
+                                      return { ...p, privacySections: base };
+                                    })
+                                  }
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-40"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            <Input
+                              label="Section Heading"
+                              required
+                              value={sec.heading}
+                              onChange={(e) =>
+                                setContent((p) => {
+                                  if (!p) return p;
+                                  const base = [...(p.privacySections ?? [])];
+                                  base[idx] = { ...base[idx], heading: e.target.value };
+                                  return { ...p, privacySections: base };
+                                })
+                              }
+                            />
+
+                            <div>
+                              <label className="mb-1.5 block text-xs font-semibold text-charcoal">
+                                Section Content
+                              </label>
+                              <textarea
+                                rows={3}
+                                required
+                                value={sec.body}
+                                onChange={(e) =>
+                                  setContent((p) => {
+                                    if (!p) return p;
+                                    const base = [...(p.privacySections ?? [])];
+                                    base[idx] = { ...base[idx], body: e.target.value };
+                                    return { ...p, privacySections: base };
+                                  })
+                                }
+                                className="w-full rounded-xl border border-border-subtle bg-white px-3.5 py-2 text-xs text-charcoal outline-none focus:border-accent"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </Card>
+                  </>
+                ) : null}
+
                 {activeTab === "footer" ? (
                   <>
                     <Card className="p-6">
@@ -1628,6 +1891,11 @@ export default function AdminWebsiteCmsPage() {
             {/* Services Modules CRUD Panel */}
             {activeTab === "services" ? (
               <ServicesManager services={services} onChanged={setServices} />
+            ) : null}
+
+            {/* Posts & Updates CRUD Panel */}
+            {activeTab === "posts" ? (
+              <PostsManager posts={posts} onRefresh={loadCms} />
             ) : null}
 
             {/* FAQs CRUD Panel */}

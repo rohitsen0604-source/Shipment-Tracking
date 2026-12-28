@@ -33,6 +33,11 @@ export interface CmsFooterLinkItem {
   href: string;
 }
 
+export interface CmsPrivacySectionItem {
+  heading: string;
+  body: string;
+}
+
 export interface WebsiteContentDto {
   id: string;
   heroEyebrow: string;
@@ -105,6 +110,15 @@ export interface WebsiteContentDto {
   footerContactTitle?: string;
   footerQuickLinks?: CmsFooterLinkItem[] | null;
 
+  postsPageEyebrow?: string;
+  postsPageTitle?: string;
+  postsPageDescription?: string;
+
+  privacyPolicyTitle?: string;
+  privacyEffectiveDate?: string;
+  privacyIntro?: string;
+  privacySections?: CmsPrivacySectionItem[] | null;
+
   createdAt: string;
   updatedAt: string;
 }
@@ -149,8 +163,24 @@ export interface WebsiteFaqDto {
   updatedAt: string;
 }
 
+export interface WebsitePostDto {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  excerpt: string;
+  content: string;
+  coverImageUrl: string | null;
+  publishedDate: string;
+  sortOrder: number;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AdminCmsBundle {
   content: WebsiteContentDto;
   services: CourierServiceDto[];
   faqs: WebsiteFaqDto[];
+  posts: WebsitePostDto[];
 }

@@ -4,25 +4,34 @@ import { AppError } from "../../middleware/errorHandler";
 import {
   createCourierService,
   createWebsiteFaq,
+  createWebsitePost,
   deleteCourierService,
   deleteWebsiteFaq,
+  deleteWebsitePost,
   getAdminCmsBundle,
   getPublicCmsBundle,
+  getPublishedPostBySlug,
+  getPublishedPosts,
   MAX_SERVICE_IMAGE_BYTES,
   readCourierServiceImageFile,
+  readWebsitePostCoverImageFile,
   readWhyChooseItemImageFile,
   updateCourierService,
   updateWebsiteContent,
   updateWebsiteFaq,
+  updateWebsitePost,
   uploadCourierServiceImage,
+  uploadWebsitePostCoverImage,
   uploadWhyChooseItemImage,
 } from "./cms.service";
 import {
   createCourierServiceSchema,
   createWebsiteFaqSchema,
+  createWebsitePostSchema,
   updateCourierServiceSchema,
   updateWebsiteContentSchema,
   updateWebsiteFaqSchema,
+  updateWebsitePostSchema,
 } from "./cms.validation";
 
 const serviceImageUpload = multer({
@@ -383,6 +392,174 @@ export const handleDeleteWebsiteFaq = async (
       data: {
         ...deleted,
         message: "FAQ item deleted.",
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleGetPublicPosts = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const posts = await getPublishedPosts();
+    res.status(200).json({
+      success: true,
+      data: { posts },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleGetPublicPostBySlug = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const slug = singleParam(req.params.slug);
+    if (!slug) {
+      throw new AppError("Post slug is required.", 400, "INVALID_POST_SLUG");
+    }
+    const post = await getPublishedPostBySlug(slug);
+    res.status(200).json({
+      success: true,
+      data: { post },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleGetPublicPostImage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = singleParam(req.params.id);
+    if (!id) {
+      throw new AppError("Post ID is required.", 400, "INVALID_POST_ID");
+    }
+    const file = await readWebsitePostCoverImageFile(id);
+    if (!file) {
+      throw new AppError("Post image not found.", 404, "IMAGE_NOT_FOUND");
+    }
+    res.setHeader("Content-Type", file.mime);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.status(200).send(file.buffer);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleCreateWebsitePost = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const parsed = createWebsitePostSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(
+        parsed.error.issues[0]?.message ?? "Invalid post payload.",
+        400,
+        "VALIDATION_ERROR",
+        parsed.error.flatten().fieldErrors
+      );
+    }
+
+    const post = await createWebsitePost(parsed.data);
+    res.status(201).json({
+      success: true,
+      data: {
+        post,
+        message: "Post created and saved.",
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleUpdateWebsitePost = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = singleParam(req.params.id);
+    if (!id) {
+      throw new AppError("Post ID is required.", 400, "INVALID_POST_ID");
+    }
+
+    const parsed = updateWebsitePostSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(
+        parsed.error.issues[0]?.message ?? "Invalid post update payload.",
+        400,
+        "VALIDATION_ERROR",
+        parsed.error.flatten().fieldErrors
+      );
+    }
+
+    const post = await updateWebsitePost(id, parsed.data);
+    res.status(200).json({
+      success: true,
+      data: {
+        post,
+        message: "Post updated.",
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleDeleteWebsitePost = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = singleParam(req.params.id);
+    if (!id) {
+      throw new AppError("Post ID is required.", 400, "INVALID_POST_ID");
+    }
+
+    const deleted = await deleteWebsitePost(id);
+    res.status(200).json({
+      success: true,
+      data: {
+        ...deleted,
+        message: "Post deleted.",
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleUploadWebsitePostImage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = singleParam(req.params.id);
+    if (!id) {
+      throw new AppError("Post ID is required.", 400, "INVALID_POST_ID");
+    }
+    const post = await uploadWebsitePostCoverImage(id, req.file);
+    res.status(200).json({
+      success: true,
+      data: {
+        post,
+        message: "Post cover image uploaded.",
       },
     });
   } catch (error) {
